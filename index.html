@@ -329,7 +329,12 @@ span.pin{cursor:default}
 .sendform .msg{min-height:1.4em;color:var(--gold)}.sendform .btn{justify-content:center;cursor:pointer}.sendform .btn[disabled]{opacity:.5;cursor:default}
 .btn.recording{background:#b3323f;border-color:#b3323f;color:#fff}
 .avbtn{background:none;border:0;padding:0;cursor:zoom-in;border-radius:50%;display:inline-flex}
-.startq{border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;min-width:170px;max-width:240px}.startq::placeholder{color:var(--muted)}
+.starts .startwrap{position:relative;display:inline-block;margin:0;font-size:inherit;color:inherit}
+.startq{border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;width:220px;max-width:70vw}.startq::placeholder{color:var(--muted)}.startq:focus{outline:none;border-color:var(--gold)}
+.starts .startdd{position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:320px;max-width:86vw;max-height:340px;overflow:auto;margin:0;padding:6px;border:1px solid var(--line);border-radius:16px;background:#15121d;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}.starts .startdd[hidden]{display:none}
+.sdd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:11px;padding:7px 9px;color:var(--text);font:inherit;cursor:pointer}.sdd:hover,.sdd:focus{background:rgba(255,255,255,.07);outline:none}.sdd .av{--s:34px;flex:none}
+.starts .sddt{display:flex;flex-direction:column;min-width:0;margin:0;color:var(--text);font-size:14px}.sddt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sddt small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.starts .sddn{padding:10px;margin:0}
 .addnote{text-align:center;color:var(--muted);font-size:14px;max-width:60ch;margin:10px auto 60px;padding:0 20px}
 
 #door{position:fixed;inset:0;z-index:200;overflow-y:auto;display:grid;place-items:center;padding:40px 20px;background:radial-gradient(1200px 700px at 50% -10%,#3a2a1c 0,transparent 60%),#0b0911}#door[hidden]{display:none}
@@ -437,7 +442,7 @@ function renderHero(){const S=SIDE(),P=D.people.filter(inSide),ys=P.map(p=>p.by)
 
 /* ---------- tree: ancestors above the couple in the middle, descendants below ---------- */
 let UP=2,tmode='all';const NW=128,NH=132,AV=66,SG=22,GAP=22,VG=200,PAD=90;
-function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)return{nodes,links,bars,W:0,H:0};UP=mode==='ped'||mode==='all'?99:mode==='gen'?0:3;
+function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)return{nodes,links,bars,W:0,H:0};UP=mode==='gen'?0:99;
   const S=mode==='ped'?null:spouses(F)[0]||null,placed=new Set([F.id]);if(S)placed.add(S.id);
   const ped=(p,dep,seen)=>{const ps=dep>=UP?[]:parents(p).filter(q=>!seen.has(q.id)).map(q=>ped(q,dep+1,new Set(seen).add(q.id)));return{p,ps,more:dep>=UP&&parents(p).length>0,w:Math.max(NW+GAP,ps.reduce((a,q)=>a+q.w,0))}};
   const putAnc=(n,cx,lv,bc=cx)=>{let left=bc-n.ps.reduce((a,q)=>a+q.w,0)/2;const xs=[];
@@ -466,8 +471,8 @@ let view={x:0,y:0,k:1},introDone=false,startMap={};
 function renderTree(){const S=SIDE(),fid=by[focusBy[side]]?focusBy[side]:S.focus;let root=fid;if(tmode==='gen'){const seen=new Set([root]);for(;;){const ps=parents(by[root]),n=ps.find(q=>q.x==='m')||ps[0];if(!n||seen.has(n.id))break;seen.add(n.id);root=n.id}}
   T=computeTree(root,tmode);sel=null;
   const F=by[fid],sp=spouses(F)[0];
-  const pick=focusBy[side]&&by[focusBy[side]]?fid:null,opts=D.people.filter(inSide).sort((a,b)=>a.s.localeCompare(b.s));startMap={};for(const p of opts){let v=p.s+(span(p)?' · '+span(p):'');while(startMap[v])v+=' ';startMap[v]=p.id}
-  $('#starts').innerHTML=`<span>Start from</span><button class="btn${pick?'':' gold'}" data-act="everyone">Whole family</button>${pick?`<button class="btn gold" data-focus="${esc(fid)}">${esc(F.f+(sp?' and '+sp.f:''))}</button>`:''}${me&&me!==pick?`<button class="btn" data-focus="${esc(me)}">Me</button>`:''}<input id="startq" class="startq" list="startlist" placeholder="Type a name…" aria-label="Start the tree from a person" autocomplete="off"><datalist id="startlist">${Object.keys(startMap).map(v=>`<option value="${esc(v)}">`).join('')}</datalist><span class="sep">View</span>${[['all','Everything'],['fam','Family'],['ped','Pedigree'],['fan','Fan'],['gen','Generations']].map(([k,n])=>`<button class="btn${tmode===k?' gold':''}" data-tm="${k}">${n}</button>`).join('')}`;
+  const pick=focusBy[side]&&by[focusBy[side]]?fid:null;
+  $('#starts').innerHTML=`<span>Start from</span><button class="btn${pick?'':' gold'}" data-act="everyone">Whole family</button>${pick?`<button class="btn gold" data-focus="${esc(fid)}">${esc(F.f+(sp?' and '+sp.f:''))}</button>`:''}${me&&me!==pick?`<button class="btn" data-focus="${esc(me)}">Me</button>`:''}<span class="startwrap"><input id="startq" class="startq" placeholder="Type a name…" aria-label="Start the tree from a person" autocomplete="off"><span id="startdd" class="startdd" hidden></span></span><span class="sep">View</span>${[['fam','Family'],['ped','Pedigree'],['fan','Fan'],['gen','Generations']].map(([k,n])=>`<button class="btn${tmode===k||(k==='fam'&&tmode==='all')?' gold':''}" data-tm="${k}">${n}</button>`).join('')}`;
   $('#treebox').hidden=tmode==='fan';$('#fanbox').hidden=tmode!=='fan';if(tmode==='fan'){renderFan(fid);return}
   const seenB=new Set(),brs=[...new Set(T.nodes.map(n=>by[n.id].br))].filter(b=>D.branches[b]&&!seenB.has(D.branches[b][0])&&seenB.add(D.branches[b][0]));
   $('#legend').innerHTML=brs.map(b=>`<span style="--h:${D.branches[b][1]}">${esc(D.branches[b][0])}</span>`).join('');
@@ -499,7 +504,11 @@ function pan(){const b=$('#treebox');let st=null,moved=false;
   b.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();return}const n=e.target.closest('[data-node]');if(n){e.stopPropagation();sel=n.dataset.node;light();openProfile(sel)}else if(!e.target.closest('.tctl')&&sel){sel=null;light()}},true);
   b.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.1:.9)},{passive:false})}
 
-document.addEventListener('input',e=>{if(e.target.id!=='startq')return;const id=startMap[e.target.value];if(id){focusBy[side]=id;if(tmode==='all')tmode='fam';renderTree()}});
+const startHits=q=>{q=q.trim().toLowerCase();if(!q)return[];const a=[],b=[];for(const p of D.people.filter(inSide)){if(p.s.toLowerCase().startsWith(q)||p.f.toLowerCase().startsWith(q))a.push(p);else if((p.n+' '+p.s+' '+(p.aka||'')).toLowerCase().includes(q))b.push(p)}const o=(x,y)=>x.s.localeCompare(y.s);return[...a.sort(o),...b.sort(o)].slice(0,10)};
+function startDD(){const q=$('#startq'),d=$('#startdd');if(!q||!d)return;const H=startHits(q.value);d.hidden=!q.value.trim();d.innerHTML=H.length?H.map(p=>`<button class="sdd" data-focus="${esc(p.id)}">${av(p)}<span class="sddt"><b>${esc(p.s)}</b><small>${esc([sub(p),p.n!==p.s?p.n:''].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<span class="sddn">No one by that name.</span>'}
+document.addEventListener('input',e=>{if(e.target.id==='startq')startDD()});
+document.addEventListener('keydown',e=>{if(e.target.id!=='startq')return;if(e.key==='Enter'){const b=$('#startdd .sdd');if(b)b.click()}else if(e.key==='Escape'){e.target.value='';startDD()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.startwrap')){const d=$('#startdd');if(d)d.hidden=true}});
 
 /* ---------- stories ---------- */
 function renderStories(){const L=D.stories.filter(s=>side==='all'||s.sd===SIDE().key);
