@@ -379,6 +379,7 @@ span.pin{cursor:default}
 .athumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
 .athumbs.big button{width:calc(50% - 3px);text-align:left}.athumbs.big img{width:100%;height:120px}.athumbs.big small{display:block;font-size:12px;line-height:1.3;margin-top:3px}
 @media(max-width:600px){#ask{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#askbtn{right:12px;bottom:12px}#askbtn span{display:none}#askbtn{padding:14px}}
+#askbtn{padding:0;width:46px;height:46px;justify-content:center}#askbtn span{display:none}
 @media print{#askbtn,#ask{display:none!important}}
 </style><style>nav.sides{display:none}</style></head><body><div id="app"></div><script>
 "use strict";
@@ -687,7 +688,7 @@ function askFind(frag){const f=String(frag||'').replace(/[’']s\b/gi,' ');if(/^
     sc+=w.every(x=>(' '+e.s+' ').includes(' '+x+' '))?20:0;sc-=e.s.split(' ').length;sc+=(okPhoto(p.photo)?6:0)+(p.bio?4:0)+Math.min(kids(p.id).length,6)+(p.id===me?8:0);out.push([sc,p])}
   return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 const askChip=p=>`<button class="pill" data-open="${esc(p.id)}">${av(p)}${esc(p.s)}</button>`;
-const askRow=p=>`<button class="arow" data-open="${esc(p.id)}">${av(p)}<span><b>${esc(p.s)}</b><small>${esc([span(p),p.pl].filter(Boolean).join(' · '))}</small>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</span></button>`;
+const askRow=p=>`<button class="arow" data-open="${esc(p.id)}">${av(p)}<span><b>${esc(p.s)}</b><small>${esc([p._rel,span(p),p.pl].filter(Boolean).join(' · '))}</small>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</span></button>`;
 const askList=(L,n=12)=>`<div class="arows">${L.slice(0,n).map(askRow).join('')}</div>${L.length>n?`<p class="amore">and ${L.length-n} more. Add a word to narrow it down.</p>`:''}`;
 const askOthers=(L,what)=>L.length>1?`<p class="amore">${L.length} people match “${esc(what.trim())}”. I used ${esc(L[0].s)}. The others:</p><div class="row">${L.slice(1,7).map(askChip).join('')}</div>`:'';
 function askCard(p){const rel=me&&by[me]&&me!==p.id?relation(p.id,me):null,pix=picsOf(p.id),bio=p.bio?askTxt(p.bio).split(/\n\n+/)[0]:'',ch=kids(p.id),sib=D.people.filter(o=>o.id!==p.id&&(o.par||[]).some(i=>(p.par||[]).includes(i)));
@@ -711,6 +712,8 @@ const ASK_KIN={parents:p=>parents(p),father:p=>parents(p).filter(x=>x.x==='m'),m
   grandparents:p=>parents(p).flatMap(parents),grandfather:p=>parents(p).flatMap(parents).filter(x=>x.x==='m'),grandmother:p=>parents(p).flatMap(parents).filter(x=>x.x==='f'),
   grandchildren:p=>kids(p.id).flatMap(c=>kids(c.id)),descendants:p=>{const S=new Set(),q=[p.id];while(q.length)for(const c of kids(q.shift()))if(!S.has(c)){S.add(c);q.push(c.id)}return[...S]},
   ancestors:p=>[...ancMap(p.id).keys()].filter(i=>i!==p.id).map(i=>by[i])};
+const askRels=p=>D.people.filter(o=>o.id!==p.id&&askVis(o.sd)).map(o=>{const r=relation(o.id,p.id);return r&&r.label?Object.assign(Object.create(o),{_rel:r.label,_d:r.path.length}):null}).filter(Boolean).sort((a,b)=>a._d-b._d);
+for(const[k,re]of Object.entries({relatives:/./,relations:/./,family:/./,cousins:/cousin/,uncles:/uncle/,aunts:/aunt/,nephews:/nephew/,nieces:/niece/,'in-laws':/in-law|by marriage|’s (husband|wife)/}))ASK_KIN[k]=p=>askRels(p).filter(o=>re.test(o._rel));
 const ASK_KW=Object.keys(ASK_KIN).concat('pictures','photos','photographs','documents','papers').join('|');
 function askIndex(){if(ASK.idx)return ASK.idx;const I=[],add=(k,sd,title,raw,act)=>I.push({k,sd,title,raw:askTxt(raw),T:fold(title),F:fold(title+' '+askTxt(raw)),act});
   for(const p of D.people)add('People',p.sd,p.s,[p.n,p.aka,p.pl,p.lv?'':p.bt,p.lv?'':p.dt,p.bio,(p.src||[]).map(s=>s[0]).join('; ')].filter(Boolean).join('. '),{open:p.id,p});
@@ -737,9 +740,16 @@ function askSearch(q){const words=fold(q).split(' ').filter(w=>w&&!ASK_STOP.has(
     if(a.story)return`<button class="arow" data-story="${esc(a.story)}"><span class="av" style="--h:40">✎</span><span><b>${esc(e.title)}</b>${sn}</span></button>`;
     return`<a class="arow" href="${link(a.view)}"><span class="av" style="--h:285">${a.view==='timeline'?'◷':'?'}</span><span><b>${esc(e.title)}</b>${sn}</span></a>`};
   return(partial&&words.length>1?`<p class="amore">Nothing has all of those words together. These have some of them.</p>`:'')+Object.entries(G).map(([k,L])=>{const n=k==='People'?8:4;return`<div class="agrp"><small>${esc(k)} · ${L.length}</small><div class="arows">${L.slice(0,n).map(item).join('')}</div>${L.length>n?`<p class="amore">and ${L.length-n} more in ${esc(k.toLowerCase())}.</p>`:''}</div>`}).join('')}
-function askAnswer(q){const raw=q.trim().replace(/[?!.\s]+$/,'');let m;if(!raw)return'';
+function askSpot(raw){const w=fold(raw.replace(/[’']s\b/gi,' ')).split(' ').filter(Boolean),out=[],seen=new Set();if(!ASK.keys){ASK.keys=new Map();const put=(k,p)=>{if(k&&k.includes(' ')){let a=ASK.keys.get(k);if(!a)ASK.keys.set(k,a=[]);if(!a.includes(p))a.push(p)}};
+    for(const p of D.people){const s=fold(p.s),n=fold(String(p.n).replace(/,?\s*n[ée]e\s.*$/i,'')),sw=s.split(' '),nw=fold(p.n).replace(/ nee .*/,'').split(' ');put(s,p);put(n,p);if(p.f)put(fold(p.f)+' '+sw.at(-1),p);if(sw.length>2)put(sw[0]+' '+sw.at(-1),p);for(let j=0;j<sw.length-1;j++)if(!ASK_NOISE.has(sw[j]))put(sw[j]+' '+sw[j+1],p);
+      for(const x of nw)if(x!==sw.at(-1)&&x.length>2)put(x+' '+sw.at(-1),p)}}
+  for(let i=0;i<w.length;){let hit=0;for(let n=Math.min(5,w.length-i);n>1;n--){const k=w.slice(i,i+n).join(' '),c=(ASK.keys.get(k)||[]).filter(p=>askVis(p.sd));if(c.length){const L=askFind(k).filter(p=>c.includes(p)),use=L.length?L:c;if(!seen.has(use[0].id)){seen.add(use[0].id);out.push({L:use,k})}hit=n;break}}i+=hit||1}
+  return out}
+function askAnswer(q){const raw=q.trim().replace(/[?!.\s]+$/,'').replace(/\b(who|what|how|where|when|that|there|he|she|it)[’']s\b/gi,'$1 is').replace(/^(?:(?:hey|hi|hello|so|ok|okay|well|um|and|but|please|wait)[,\s]+)+/i,'').replace(/^(?:i\s+(?:thought|think|heard|was\s+told|always\s+thought|believe)|is\s+it\s+true|do\s+you\s+know|can\s+you\s+tell\s+me|could\s+you\s+tell\s+me|i\s+want\s+to\s+know|i\s+am\s+wondering|i\s+wonder)(?:\s+(?:that|if|whether|about))?\s+/i,'').trim();let m;if(!raw)return'';
   if(/^how many\b/i.test(raw)||/^(count|numbers?|statistics|stats)$/i.test(raw)){const P=D.people.filter(p=>askVis(p.sd)),ys=P.map(p=>p.by).filter(Boolean);
     return`<p class="abig">${P.length} people are on this part of the site.</p><p>${P.filter(p=>p.lv).length} are living. ${P.filter(p=>p.k).length} were murdered in the Holocaust. ${P.filter(p=>okPhoto(p.photo)).length} have a portrait.${ys.length?' The earliest birth recorded is '+Math.min(...ys)+'.':''}</p><p>There are ${(X.album||[]).filter(a=>askVis(a.sd)).length} pictures and papers, ${(X.towns||[]).filter(t=>askVis(t.sd)).length} towns and ${(D.stories||[]).filter(s=>askVis(s.sd)).length} stories.</p>`}
+  if((m=raw.match(/^who(?:\s+else)?\s+(?:is|are|was|were)\s+(?:related|connected)\s+to\s+(.+)$/i))||(m=raw.match(/^(?:who\s+(?:is|are)\s+)?(?:the\s+)?relatives\s+of\s+(.+)$/i))){const L=askFind(m[1]);if(/^\s*(me|i)\s*$/i.test(m[1])&&!L.length)return`<p>I do not know who you are yet. Open your own page and press <b>This is me</b>, then ask again.</p>`;
+    if(L.length){const p=L[0],R=ASK_KIN.relatives(p);return`<p class="abig">${R.length} people on this site are related to ${esc(p.s)}</p><p class="amore">Closest first. Each line says what they are to ${esc(p.f||p.s)}.</p>${askList(R,60)}${askOthers(L,m[1])}`}}
   if((m=raw.match(/^how\s+am\s+i\s+(?:related|connected)\s+to\s+(.+)$/i))||(m=raw.match(/^(?:how|who)\s+is\s+(.+?)\s+(?:related\s+)?to\s+me$/i))){
     if(!me||!by[me])return`<p>I do not know who you are yet. Open your own page and press <b>This is me</b>, then ask again.</p>`;const B=askFind(m[1]);if(B.length)return askRel(B,[by[me]],m[1],'')}
   if((m=raw.match(/^(?:how\s+(?:is|are|was|were)\s+|is\s+|are\s+|was\s+|were\s+)?(.+?)\s+(?:related to|connected to|a relative of|relative of|and|&|vs\.?)\s+(.+?)(?:\s+(?:related|connected|relatives|the same person|the same))?$/i))){
@@ -753,7 +763,10 @@ function askAnswer(q){const raw=q.trim().replace(/[?!.\s]+$/,'');let m;if(!raw)r
     const L=D.people.filter(p=>p.k&&askVis(p.sd)&&w.every(x=>(' '+fold(p.n+' '+p.s+' '+(p.pl||''))).includes(' '+x)));if(L.length)return`<p class="abig">${L.length} ${L.length===1?'person':'people'} murdered in the Holocaust${w.length?' matching “'+esc(w.join(' '))+'”':''}</p>${askList(L,30)}`}
   if((m=raw.match(/\b(?:born|lived|living|live|buried|came|come|comes|people|relatives|family|anyone|everyone|who)\b.*?\b(?:in|from|of|at)\s+(.+)$/i))){const pl=fold(m[1]);if(pl){const L=D.people.filter(p=>askVis(p.sd)&&(' '+fold(p.pl)).includes(' '+pl)),T=(X.towns||[]).filter(t=>askVis(t.sd)&&(' '+fold(t.name+' '+(t.also||''))).includes(' '+pl));
     if(L.length||T.length)return`<p class="abig">${L.length} ${L.length===1?'person':'people'} linked to ${esc(m[1])}</p>${T.map(t=>`<button class="arow" data-town="${esc(t.id)}"><span class="av" style="--h:200">⌂</span><span><b>${esc(t.name)}</b><small>Open the town page</small></span></button>`).join('')}${askList(L.sort((a,b)=>(a.by||9999)-(b.by||9999)),30)}`}}
-  const bare=raw.replace(/^(?:who\s+(?:is|was|are|were)|tell\s+me\s+about|show\s+me|show|find|search\s+for|search|look\s+up|when\s+(?:was|did|is)|where\s+(?:was|did|is)|how\s+old\s+(?:was|is)|what\s+happened\s+to|is\s+there\s+an?|do\s+we\s+have\s+an?)\s+/i,'').replace(/\s+(?:born|die|died|live|lived|from|buried|come\s+from)$/i,'');
+  {const S=askSpot(raw);if(S.length>1)return askRel(S[0].L,S[1].L,S[0].k,S[1].k)+(S.length>2?`<p class="amore">Also named in your question:</p><div class="row">${S.slice(2).map(x=>askChip(x.L[0])).join('')}</div>`:'');
+    if(S.length===1&&fold(raw).split(' ').length>S[0].k.split(' ').length+1){const p=S[0].L[0],rest=fold(raw).split(' ').filter(x=>!S[0].k.split(' ').includes(x)&&!ASK_STOP.has(x)&&!ASK_NOISE.has(x)&&x.length>2),hit=rest.length&&p.bio?rest.filter(x=>(' '+fold(p.bio)).includes(' '+x)):[];
+      return(hit.length?`<p>${esc(p.s)}’s page mentions this:</p><p class="abio">${askSnip(askTxt(p.bio),hit)}</p>`:'')+askCard(p)+askOthers(S[0].L,S[0].k)}}
+  const bare=raw.replace(/^(?:who\s+(?:is|was|are|were)|what\s+is\s+(?:up\s+)?with|what\s+is\s+the\s+(?:deal|story)\s+with|what\s+about|what\s+do\s+we\s+know\s+about|anything\s+(?:on|about)|tell\s+me\s+about|show\s+me|show|find|search\s+for|search|look\s+up|when\s+(?:was|did|is)|where\s+(?:was|did|is)|how\s+old\s+(?:was|is)|what\s+happened\s+to|is\s+there\s+an?|do\s+we\s+have\s+an?)\s+/i,'').replace(/\s+(?:born|die|died|live|lived|from|buried|come\s+from)$/i,'');
   const L=askFind(bare),text=askSearch(raw);
   if(L.length===1)return askCard(L[0])+(text?`<div class="agrp"><small>Also mentioned in</small></div>${text}`:'');
   if(L.length>1){const top=L[0],exact=fold(top.s)===fold(bare)&&fold(L[1].s)!==fold(bare);return(exact?askCard(top)+`<p class="amore">Others with that name:</p>`+askList(L.slice(1),8):`<p class="abig">${L.length} people match “${esc(bare)}”</p>`+askList(L,12))}
