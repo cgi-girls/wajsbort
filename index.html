@@ -563,7 +563,7 @@ function openProfile(id){const p=by[id];if(!p)return;openId=id;
     <h2>${esc(fn)} <em>${esc(ln)}</em></h2>${p.n!==p.s?`<p class="nee">${esc(p.n)}</p>`:''}${p.aka?`<p class="nee">${esc(p.aka)}</p>`:''}
     ${life?`<p class="life">${esc(life)}</p>`:''}
     ${id===me?'<span class="relchip">This is you</span>':rel&&rel.label?`<span class="relchip">Your ${esc(rel.label)}</span>`:''}
-    <div>${p.k?'<span class="tag k">Murdered in the Holocaust</span>':''}${p.sure?`<span class="tag">${esc(p.sure)}</span>`:''}${!me&&p.rel?`<span class="tag">${esc(p.rel)}</span>`:''}</div>
+    <div>${p.k?'<span class="tag k">Murdered in the Holocaust</span>':''}${p.lev?'<span class="tag">Levi</span>':''}${p.sure?`<span class="tag">${esc(p.sure)}</span>`:''}${!me&&p.rel?`<span class="tag">${esc(p.rel)}</span>`:''}</div>
     <div class="acts"><button class="btn gold" data-act="show" data-id="${esc(id)}">Center the tree here</button>${id!==me?`<button class="btn" data-act="me" data-id="${esc(id)}">This is me</button>`:''}${by[me]&&me!==id?`<button class="btn" data-act="relate" data-id="${esc(id)}">Show the path to me</button>`:''}</div></div>
   ${p.lv&&(tel||mailOk)?`<div class="sec"><h3>Get in touch</h3><div class="contact">${tel?`<div><a class="btn gold" href="tel:${esc(tel)}">${ICON.phone}Call ${esc(p.f)}</a><span>${esc(p.ph)}</span></div>`:''}${mailOk?`<div><a class="btn" href="mailto:${esc(p.em)}">${ICON.mail}Email</a><span>${esc(p.em)}</span></div>`:''}</div></div>`:''}
   ${pix.length?`<div class="sec"><h3>Pictures and papers</h3><div class="strip">${pix.map(a=>tile(a,'who:'+id)).join('')}</div></div>`:''}
