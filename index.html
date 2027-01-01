@@ -581,7 +581,7 @@ function search(q){const r=$('#results');q=q.trim().toLowerCase();if(!q){r.class
   r.innerHTML=hits.length||th?th+hits.map((p,i)=>`<button data-open="${esc(p.id)}" class="${i?'':'hot'}">${av(p)}<span>${esc(p.s)}<small style="display:block">${esc([span(p),p.pl].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<div class="none">No one matches. Try a first name or a town.</div>';r.classList.add('show')}
 
 /* ---------- sending things to the owner ---------- */
-const CONTACT={name:'Eli Wajsbort',phone:'',email:''},SEND_URL='https://family-send.pages.dev/api/upload',SEND_MAX=95*1048576;
+const CONTACT={name:'Eli Wajsbort',phone:'(631) 568-1223',email:'rabbiwajsbort@gmail.com'},SEND_URL='https://family-send.pages.dev/api/upload',SEND_MAX=95*1048576;
 function contactRow(){const c=CONTACT,d=(c.phone||'').replace(/[^\d+]/g,''),n=d.replace(/^\+/,''),w=n.length===10?'1'+n:n;
   return(c.phone?`<a class="btn" href="tel:${esc(d)}">Call ${esc(c.phone)}</a><a class="btn" href="https://wa.me/${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>`:'')+(c.email?`<a class="btn" href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')+(PIN_HASH?'<button class="btn gold" data-act="send">Send pictures or a voice note</button>':'')}
 let REC=null;
