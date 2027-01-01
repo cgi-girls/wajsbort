@@ -329,6 +329,7 @@ span.pin{cursor:default}
 .sendform .msg{min-height:1.4em;color:var(--gold)}.sendform .btn{justify-content:center;cursor:pointer}.sendform .btn[disabled]{opacity:.5;cursor:default}
 .btn.recording{background:#b3323f;border-color:#b3323f;color:#fff}
 .avbtn{background:none;border:0;padding:0;cursor:zoom-in;border-radius:50%;display:inline-flex}
+.startq{border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;min-width:170px;max-width:240px}.startq::placeholder{color:var(--muted)}
 .addnote{text-align:center;color:var(--muted);font-size:14px;max-width:60ch;margin:10px auto 60px;padding:0 20px}
 
 #door{position:fixed;inset:0;z-index:200;overflow-y:auto;display:grid;place-items:center;padding:40px 20px;background:radial-gradient(1200px 700px at 50% -10%,#3a2a1c 0,transparent 60%),#0b0911}#door[hidden]{display:none}
@@ -435,8 +436,8 @@ function renderHero(){const S=SIDE(),P=D.people.filter(inSide),ys=P.map(p=>p.by)
   <nav class="sides" aria-label="Sides of the family"><h2>Sides of the family</h2>${D.sides.map(s=>{const n=D.people.filter(p=>!s.key||(p.sd||[]).includes(s.key)).length;return`<a class="side ${s.id===side?'on':''}" href="${link('tree',s.id)}"${s.id===side?' aria-current="page"':''}><span><b>${s.key?esc(s.a+' & '+s.b):'Everyone together'}</b><small>${s.key?'Only this side':'Both sides in one tree'}</small></span><i>${n}</i></a>`}).join('')}<p>Each side has its own link. Open one and share the page address.</p></nav>`}
 
 /* ---------- tree: ancestors above the couple in the middle, descendants below ---------- */
-let UP=2,tmode='fam';const NW=128,NH=132,AV=66,SG=22,GAP=22,VG=200,PAD=90;
-function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)return{nodes,links,bars,W:0,H:0};UP=mode==='ped'?99:mode==='gen'?0:3;
+let UP=2,tmode='all';const NW=128,NH=132,AV=66,SG=22,GAP=22,VG=200,PAD=90;
+function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)return{nodes,links,bars,W:0,H:0};UP=mode==='ped'||mode==='all'?99:mode==='gen'?0:3;
   const S=mode==='ped'?null:spouses(F)[0]||null,placed=new Set([F.id]);if(S)placed.add(S.id);
   const ped=(p,dep,seen)=>{const ps=dep>=UP?[]:parents(p).filter(q=>!seen.has(q.id)).map(q=>ped(q,dep+1,new Set(seen).add(q.id)));return{p,ps,more:dep>=UP&&parents(p).length>0,w:Math.max(NW+GAP,ps.reduce((a,q)=>a+q.w,0))}};
   const putAnc=(n,cx,lv,bc=cx)=>{let left=bc-n.ps.reduce((a,q)=>a+q.w,0)/2;const xs=[];
@@ -461,11 +462,12 @@ function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)r
   const minX=Math.min(...nodes.map(n=>n.x))-NW/2,minY=Math.min(...nodes.map(n=>n.y)),maxX=Math.max(...nodes.map(n=>n.x))+NW/2,maxY=Math.max(...nodes.map(n=>n.y))+NH;
   for(const n of nodes){n.x-=minX;n.y-=minY}for(const l of links){l.x1-=minX;l.x2-=minX;l.y1-=minY;l.y2-=minY}for(const b of bars){b.x1-=minX;b.x2-=minX;b.y-=minY}
   return{nodes,links,bars,W:maxX-minX,H:maxY-minY,fx:mx-minX,fy:-minY,fid,mode}}
-let view={x:0,y:0,k:1},introDone=false;
+let view={x:0,y:0,k:1},introDone=false,startMap={};
 function renderTree(){const S=SIDE(),fid=by[focusBy[side]]?focusBy[side]:S.focus;let root=fid;if(tmode==='gen'){const seen=new Set([root]);for(;;){const ps=parents(by[root]),n=ps.find(q=>q.x==='m')||ps[0];if(!n||seen.has(n.id))break;seen.add(n.id);root=n.id}}
   T=computeTree(root,tmode);sel=null;
   const F=by[fid],sp=spouses(F)[0];
-  $('#starts').innerHTML=`<span>Start from</span>${S.starts.map(([i,l])=>`<button class="btn${i===fid?' gold':''}" data-focus="${esc(i)}">${esc(l)}</button>`).join('')}${S.starts.some(s=>s[0]===fid)?'':`<button class="btn gold" data-focus="${esc(fid)}">${esc(F.f+(sp?' and '+sp.f:''))}</button>`}${me&&me!==fid?`<button class="btn" data-focus="${esc(me)}">Me</button>`:''}<span class="sep">View</span>${[['fam','Family'],['ped','Pedigree'],['fan','Fan'],['gen','Generations']].map(([k,n])=>`<button class="btn${tmode===k?' gold':''}" data-tm="${k}">${n}</button>`).join('')}`;
+  const pick=focusBy[side]&&by[focusBy[side]]?fid:null,opts=D.people.filter(inSide).sort((a,b)=>a.s.localeCompare(b.s));startMap={};for(const p of opts){let v=p.s+(span(p)?' · '+span(p):'');while(startMap[v])v+=' ';startMap[v]=p.id}
+  $('#starts').innerHTML=`<span>Start from</span><button class="btn${pick?'':' gold'}" data-act="everyone">Whole family</button>${pick?`<button class="btn gold" data-focus="${esc(fid)}">${esc(F.f+(sp?' and '+sp.f:''))}</button>`:''}${me&&me!==pick?`<button class="btn" data-focus="${esc(me)}">Me</button>`:''}<input id="startq" class="startq" list="startlist" placeholder="Type a name…" aria-label="Start the tree from a person" autocomplete="off"><datalist id="startlist">${Object.keys(startMap).map(v=>`<option value="${esc(v)}">`).join('')}</datalist><span class="sep">View</span>${[['all','Everything'],['fam','Family'],['ped','Pedigree'],['fan','Fan'],['gen','Generations']].map(([k,n])=>`<button class="btn${tmode===k?' gold':''}" data-tm="${k}">${n}</button>`).join('')}`;
   $('#treebox').hidden=tmode==='fan';$('#fanbox').hidden=tmode!=='fan';if(tmode==='fan'){renderFan(fid);return}
   const seenB=new Set(),brs=[...new Set(T.nodes.map(n=>by[n.id].br))].filter(b=>D.branches[b]&&!seenB.has(D.branches[b][0])&&seenB.add(D.branches[b][0]));
   $('#legend').innerHTML=brs.map(b=>`<span style="--h:${D.branches[b][1]}">${esc(D.branches[b][0])}</span>`).join('');
@@ -485,7 +487,7 @@ function light(){const stage=$('#stage');stage.classList.toggle('has-sel',!!sel)
     const c=l.dataset.c,ps=l.dataset.p.split(' ').filter(i=>(by[c]?.par||[]).includes(i));l.classList.toggle('lit',(A.has(c)&&ps.some(i=>A.has(i)))||(Dn.has(c)&&ps.some(i=>Dn.has(i))))})}
 function applyView(){const s=$('#stage'),b=$('#treebox');s.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;b.style.setProperty('--gx',view.x+'px');b.style.setProperty('--gy',view.y+'px')}
 function fit(){const b=$('#treebox'),w=b.clientWidth,h=b.clientHeight;if(!T||!T.W||!w)return;const tw=T.W+PAD*2,th=T.H+PAD*2;view.k=Math.max(.12,Math.min(w/tw,h/th,1));view.x=(w-tw*view.k)/2;view.y=(h-th*view.k)/2;applyView()}
-function home(){const b=$('#treebox'),w=b.clientWidth,h=b.clientHeight;if(!T||!T.W||!w)return;const tw=T.W+PAD*2,th=T.H+PAD*2,k=Math.min(w/tw,h/th,1);
+function home(){const b=$('#treebox'),w=b.clientWidth,h=b.clientHeight;if(!T||!T.W||!w)return;if(T.mode==='all'){fit();return}const tw=T.W+PAD*2,th=T.H+PAD*2,k=Math.min(w/tw,h/th,1);
   if(k<.7&&T.mode==='ped'){view.k=Math.max(.34,Math.min(.6,w/tw));view.x=w/2-(T.fx+PAD)*view.k;view.y=h*.9-(T.fy+PAD+NH)*view.k;applyView();return}
   if(k<.7&&T.mode==='gen'){view.k=.62;view.x=w/2-(T.fx+PAD)*view.k;view.y=h*.1-(T.fy+PAD)*view.k;applyView();return}
   if(k>=.7){fit();return}view.k=.78;view.x=w/2-(T.fx+PAD)*view.k;view.y=h*.52-(T.fy+PAD+NH/2)*view.k;applyView()}
@@ -496,6 +498,8 @@ function pan(){const b=$('#treebox');let st=null,moved=false;
   const end=()=>{st=null;b.classList.remove('drag');setTimeout(()=>moved=false,0)};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
   b.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();return}const n=e.target.closest('[data-node]');if(n){e.stopPropagation();sel=n.dataset.node;light();openProfile(sel)}else if(!e.target.closest('.tctl')&&sel){sel=null;light()}},true);
   b.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.1:.9)},{passive:false})}
+
+document.addEventListener('input',e=>{if(e.target.id!=='startq')return;const id=startMap[e.target.value];if(id){focusBy[side]=id;if(tmode==='all')tmode='fam';renderTree()}});
 
 /* ---------- stories ---------- */
 function renderStories(){const L=D.stories.filter(s=>side==='all'||s.sd===SIDE().key);
@@ -662,16 +666,16 @@ function wire(){
     const afb=t.closest('[data-af]');if(afb){af=afb.dataset.af;renderAlbum();return}
     if(t.id==='msave'){e.preventDefault();saveMemory();return}
     const st=t.closest('[data-story]');if(st){openStory(st.dataset.story);return}
-    const fo=t.closest('[data-focus]');if(fo){focusBy[side]=fo.dataset.focus;renderTree();return}
+    const fo=t.closest('[data-focus]');if(fo){focusBy[side]=fo.dataset.focus;if(tmode==='all')tmode='fam';renderTree();return}
     const tfb=t.closest('[data-tf]');if(tfb){tf=tfb.dataset.tf;renderTimeline();return}
     const pfb=t.closest('[data-pf]');if(pfb){pf=pfb.dataset.pf;pall=false;renderPeople();return}
     const pbb=t.closest('[data-pb]');if(pbb){pb=pbb.dataset.pb;pall=false;renderPeople();return}
     if(t.id==='scrim'){closeDrawer();return}
     if(!t.closest('.search'))$('#results').classList.remove('show');
     const a=t.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=a.dataset.id;
-    if(act==='close')closeDrawer();else if(act==='lbx')closePic();else if(act==='lbp'){lbAt=(lbAt-1+lbList.length)%lbList.length;showPic()}else if(act==='lbn'){lbAt=(lbAt+1)%lbList.length;showPic()}else if(act==='min')PA.zoom(1.35);else if(act==='mout')PA.zoom(.74);else if(act==='mhome')mapHome(900);else if(act==='mworld')PA.fit([-130,-50,180,68],900);else if(act==='jin')JA.zoom(1.35);else if(act==='jout')JA.zoom(.74);else if(act==='jprev'){jStop();jat--;jShow(1400)}else if(act==='jnext'){jStop();jat++;jShow(1400)}else if(act==='jplay')jPlay();else if(act==='tmap'){const tt=townBy[id];closeDrawer();if(vw!=='places')location.hash=link('places').slice(1);setTimeout(()=>{PA.fit([tt.ll[1]-2.4,tt.ll[0]-1.7,tt.ll[1]+2.4,tt.ll[0]+1.7],1200);$('#mapbox').scrollIntoView({block:'center'})},80)}else if(act==='zin')zoom(1.25);else if(act==='zout')zoom(.8);else if(act==='fit')fit();else if(act==='full'){const b=$('#treebox'),on=b.classList.toggle('full');document.body.style.overflow=on?'hidden':'';$('[data-act=full]',b).textContent=on?'Close':'Full screen';fit()}else if(act==='home')home();
+    if(act==='close')closeDrawer();else if(act==='lbx')closePic();else if(act==='lbp'){lbAt=(lbAt-1+lbList.length)%lbList.length;showPic()}else if(act==='lbn'){lbAt=(lbAt+1)%lbList.length;showPic()}else if(act==='min')PA.zoom(1.35);else if(act==='mout')PA.zoom(.74);else if(act==='mhome')mapHome(900);else if(act==='mworld')PA.fit([-130,-50,180,68],900);else if(act==='jin')JA.zoom(1.35);else if(act==='jout')JA.zoom(.74);else if(act==='jprev'){jStop();jat--;jShow(1400)}else if(act==='jnext'){jStop();jat++;jShow(1400)}else if(act==='jplay')jPlay();else if(act==='tmap'){const tt=townBy[id];closeDrawer();if(vw!=='places')location.hash=link('places').slice(1);setTimeout(()=>{PA.fit([tt.ll[1]-2.4,tt.ll[0]-1.7,tt.ll[1]+2.4,tt.ll[0]+1.7],1200);$('#mapbox').scrollIntoView({block:'center'})},80)}else if(act==='zin')zoom(1.25);else if(act==='zout')zoom(.8);else if(act==='fit')fit();else if(act==='everyone'){delete focusBy[side];tmode='all';renderTree()}else if(act==='full'){const b=$('#treebox'),on=b.classList.toggle('full');document.body.style.overflow=on?'hidden':'';$('[data-act=full]',b).textContent=on?'Close':'Full screen';fit()}else if(act==='home')home();
     else if(act==='pall'){pall=true;paintPeople()}
-    else if(act==='show'){closeDrawer();focusBy[side]=id;if(vw!=='tree')location.hash=link('tree').slice(1);renderTree();setTimeout(()=>{home();$('#treebox').scrollIntoView({block:'center'})},60)}
+    else if(act==='show'){closeDrawer();focusBy[side]=id;if(tmode==='all')tmode='fam';if(vw!=='tree')location.hash=link('tree').slice(1);renderTree();setTimeout(()=>{home();$('#treebox').scrollIntoView({block:'center'})},60)}
     else if(act==='me'){me=id;store.set('family-history-me',id);renderTree();renderRelate();openProfile(id);toast('Got it. Every page now shows how that person is related to you.')}
     else if(act==='relate'){closeDrawer();ra=id;rb=me;renderRelate();location.hash=link('relate').slice(1)}
     else if(act==='swap'){[ra,rb]=[rb,ra];renderRelate()}});
