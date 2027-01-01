@@ -314,6 +314,20 @@ span.pin{cursor:default}
 .mnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:4px 30px}.mnames button{background:none;border:0;text-align:left;padding:9px 0;color:inherit;border-bottom:1px solid rgba(255,255,255,.05)}
 .mnames b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:20px;color:#e9c98a;line-height:1.2}.mnames small{color:#9d968c;font-size:12.5px}.mnames button:hover b{text-decoration:underline;text-underline-offset:4px}
 .rec img{max-width:100%;max-height:320px;border-radius:12px}.rec .row{margin-top:4px}
+.send{text-align:center;max-width:680px;margin:30px auto 70px;padding:26px 22px;border:1px solid var(--line);border-radius:26px;background:var(--glass)}
+.send h2{font-size:24px;margin:0 0 6px}.send p{color:var(--muted);margin:0 0 16px}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sendrow .btn{cursor:pointer}
+#sendbox{position:fixed;inset:0;z-index:150;overflow-y:auto;display:grid;place-items:center;padding:24px 14px;background:rgba(6,5,10,.84);backdrop-filter:blur(6px)}
+#sendbox[hidden]{display:none}
+.sendform{position:relative;width:min(100%,520px);display:grid;gap:12px;padding:26px 22px;border:1px solid var(--line);border-radius:24px;background:#14111b;text-align:left}
+.sendform h2{margin:0;font-size:26px;padding-right:40px}.sendform p{margin:0;color:var(--muted);font-size:14.5px}
+.sendform label{display:grid;gap:5px;font-size:13.5px;font-weight:600}
+.sendform input:not([type=file]),.sendform textarea{font:inherit;font-weight:400;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(10,8,16,.7);color:inherit;width:100%}
+.sendform input[type=file]{font:inherit;font-weight:400;color:var(--muted);max-width:100%}
+.sendform .x{position:absolute;top:10px;right:10px;background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+.sendform .rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sendform .rec audio{width:100%}
+.sendform .msg{min-height:1.4em;color:var(--gold)}.sendform .btn{justify-content:center;cursor:pointer}.sendform .btn[disabled]{opacity:.5;cursor:default}
+.btn.recording{background:#b3323f;border-color:#b3323f;color:#fff}
 .addnote{text-align:center;color:var(--muted);font-size:14px;max-width:60ch;margin:10px auto 60px;padding:0 20px}
 
 #door{position:fixed;inset:0;z-index:200;overflow-y:auto;display:grid;place-items:center;padding:40px 20px;background:radial-gradient(1200px 700px at 50% -10%,#3a2a1c 0,transparent 60%),#0b0911}#door[hidden]{display:none}
@@ -400,7 +414,7 @@ function shell(){$('#app').innerHTML=`
   <section class="view" id="v-people"></section>
   <section class="view" id="v-relate"></section>
 </main>
-<p class="addnote">Have a photo, a story or a correction? Send it to Eli privately and it will be added here.</p>
+<footer class="send"><h2>Have a photo, a story or a correction?</h2><p>Send it to ${esc(CONTACT.name.split(" ")[0])} privately and it will be added here.</p><div class="sendrow">${contactRow()}</div></footer>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Details" tabindex="-1"></aside>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Picture" tabindex="-1"></div>
 <div class="toast" id="toast" role="status"></div>`}
@@ -565,6 +579,50 @@ function search(q){const r=$('#results');q=q.trim().toLowerCase();if(!q){r.class
   const hits=[];for(const p of sorted){if((p.n+' '+(p.pl||'')+' '+(p.aka||'')).toLowerCase().includes(q)){hits.push(p);if(hits.length===8)break}}
   const th=X.towns.filter(t=>(t.name+' '+(t.also||'')).toLowerCase().includes(q)).slice(0,3).map(t=>`<button data-town="${esc(t.id)}"><span class="av" style="--h:${brHue(t.br)}">⌂</span><span>${esc(t.name)}<small style="display:block">Town page</small></span></button>`).join('');
   r.innerHTML=hits.length||th?th+hits.map((p,i)=>`<button data-open="${esc(p.id)}" class="${i?'':'hot'}">${av(p)}<span>${esc(p.s)}<small style="display:block">${esc([span(p),p.pl].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<div class="none">No one matches. Try a first name or a town.</div>';r.classList.add('show')}
+
+/* ---------- sending things to the owner ---------- */
+const CONTACT={name:'Eli Wajsbort',phone:'',email:''},SEND_URL='https://family-send.pages.dev/api/upload',SEND_MAX=95*1048576;
+function contactRow(){const c=CONTACT,d=(c.phone||'').replace(/[^\d+]/g,''),n=d.replace(/^\+/,''),w=n.length===10?'1'+n:n;
+  return(c.phone?`<a class="btn" href="tel:${esc(d)}">Call ${esc(c.phone)}</a><a class="btn" href="https://wa.me/${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>`:'')+(c.email?`<a class="btn" href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')+(PIN_HASH?'<button class="btn gold" data-act="send">Send pictures or a voice note</button>':'')}
+let REC=null;
+function recStop(drop){if(!REC)return;clearInterval(REC.tick);try{if(REC.mr.state!=='inactive')REC.mr.stop()}catch{}REC.stream.getTracks().forEach(x=>x.stop());if(drop)REC.blob=null}
+function sendClose(){recStop(true);REC=null;const d=$('#sendbox');if(d){d.hidden=true;d.innerHTML=''}document.body.style.overflow=''}
+function sendBox(){let d=$('#sendbox');if(!d){d=document.createElement('div');d.id='sendbox';document.body.append(d)}const who=esc(CONTACT.name.split(' ')[0]);
+  d.hidden=false;document.body.style.overflow='hidden';
+  d.innerHTML=`<form class="sendform" id="sendform" role="dialog" aria-modal="true" aria-label="Send to ${who}"><button type="button" class="x" data-act="sendclose" aria-label="Close">×</button>
+<h2>Send to ${who}</h2><p>Pictures, documents, a story, a correction or a voice note. Only ${who} sees what you send.</p>
+<label>Your name<input id="s-name" required maxlength="120" autocomplete="name"></label>
+<label>Your phone or email, in case ${who} has a question<input id="s-contact" maxlength="200"></label>
+<label>Who or what is it about?<input id="s-about" maxlength="200"></label>
+<label>Details<textarea id="s-note" rows="4" maxlength="8000"></textarea></label>
+<label>Pictures, videos or documents<input id="s-files" type="file" multiple accept="image/*,video/*,audio/*,application/pdf"></label>
+<div class="rec"><button type="button" class="btn" id="s-rec">● Record a voice note</button><span id="s-time"></span><button type="button" class="btn" id="s-del" hidden>Delete recording</button><audio id="s-play" controls hidden></audio></div>
+<p class="msg" id="s-msg" role="status"></p><button class="btn gold" id="s-go">Send</button></form>`;
+  const msg=x=>{$('#s-msg').textContent=x},rb=$('#s-rec');
+  if(!navigator.mediaDevices||!window.MediaRecorder)rb.hidden=true;
+  rb.onclick=async()=>{if(REC&&REC.mr.state==='recording'){recStop();return}
+    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{msg('The microphone is not available. Allow it in your browser, or attach a recording instead.');return}
+    const mr=new MediaRecorder(stream),parts=[],t0=Date.now();REC={mr,stream,blob:null};
+    mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    mr.onstop=()=>{if(!REC||REC.mr!==mr)return;REC.blob=new Blob(parts,{type:(mr.mimeType||'audio/webm').split(';')[0]});const p=$('#s-play');if(!p)return;p.src=URL.createObjectURL(REC.blob);p.hidden=false;$('#s-del').hidden=false;rb.classList.remove('recording');rb.textContent='● Record again';msg('')};
+    REC.tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);const e=$('#s-time');if(e)e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=600)recStop()},500);
+    mr.start();rb.classList.add('recording');rb.textContent='■ Stop recording';$('#s-play').hidden=true;$('#s-del').hidden=true;msg('Recording. Press stop when you are done.')};
+  $('#s-del').onclick=()=>{recStop(true);REC=null;$('#s-play').hidden=true;$('#s-del').hidden=true;$('#s-time').textContent='';rb.textContent='● Record a voice note'};
+  $('#sendform').onsubmit=async e=>{e.preventDefault();if(REC&&REC.mr.state==='recording'){msg('Stop the recording first.');return}
+    const files=[...$('#s-files').files].map(f=>({body:f,name:f.name,type:f.type||(/\.hei[cf]$/i.test(f.name)?'image/heic':/\.pdf$/i.test(f.name)?'application/pdf':'')}));
+    if(REC&&REC.blob)files.push({body:REC.blob,name:'voice-note.'+(REC.blob.type.includes('mp4')?'m4a':REC.blob.type.includes('ogg')?'ogg':'webm'),type:REC.blob.type});
+    const note=$('#s-note').value.trim();if(!note&&!files.length){msg('Add a picture, a voice note or a few words first.');return}
+    const big=files.find(f=>f.body.size>SEND_MAX);if(big){msg(big.name+' is too large to send here (over 95 MB). Please send it another way.');return}
+    const odd=files.find(f=>!/^(image|audio|video)\/|^application\/pdf$/.test(f.type));if(odd){msg(odd.name+' is not a picture, video, recording or PDF.');return}
+    const go=$('#s-go');go.disabled=true;msg('Sending…');
+    try{const r=await fetch(SEND_URL,{method:'POST',headers:{'content-type':'application/json','x-fh':PIN_HASH},body:JSON.stringify({name:$('#s-name').value,contact:$('#s-contact').value,about:$('#s-about').value,note,family:SIDE()?SIDE().a+' & '+SIDE().b:''})});
+      if(!r.ok)throw 0;const{id}=await r.json();
+      for(let i=0;i<files.length;i++){msg(`Sending ${i+1} of ${files.length}…`);const f=files[i],p=await fetch(SEND_URL+'?id='+id+'&name='+encodeURIComponent(f.name),{method:'PUT',headers:{'content-type':f.type,'x-fh':PIN_HASH},body:f.body});if(!p.ok)throw 0}
+      recStop(true);REC=null;$('#sendform').innerHTML=`<h2>Thank you</h2><p>It was sent to ${who}. Nothing is added to the site until he has looked at it.</p><button type="button" class="btn gold" data-act="sendclose">Close</button>`}
+    catch{go.disabled=false;msg('That did not go through. Check your connection and press Send again.')}};
+  setTimeout(()=>$('#s-name')?.focus(),50)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=send]'))sendBox();else if(e.target.closest('[data-act=sendclose]')||e.target.id==='sendbox')sendClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sendbox')&&!$('#sendbox').hidden)sendClose()});
 
 /* ---------- routing and events ---------- */
 const PIN_HASH='c06f9c06cbc21a6c91f53794c38ed8276e350ab26bcdff3b081fef5e47af2963';
