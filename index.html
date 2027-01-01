@@ -217,6 +217,7 @@ select,.field input,.field textarea{background:#191524;border:1px solid var(--li
 .starts span{color:var(--muted);font-size:13px;margin-right:2px}
 .tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 11px;margin:12px 6px 0 0;color:var(--text);background:rgba(13,11,20,.35)}
 .tag.k{border-color:var(--rose);color:#ffc9cc}
+.q{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.02em;line-height:1.3;color:var(--gold);border:1px dashed var(--gold);border-radius:999px;padding:0 7px;margin-top:2px;white-space:nowrap}.tag.q{font-size:12px;padding:2px 11px;margin:12px 6px 0 0;border:1px dashed var(--gold);color:var(--gold)}.node .q{margin-top:-3px;background:rgba(13,11,20,.7)}.node.unsure .av{outline:2px dashed var(--gold);outline-offset:3px}.qnote{font-size:13px;color:var(--gold);margin:10px 0 0}
 .tag.b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:hsl(var(--h) 64% 64%)}
 .node.focus .av{box-shadow:inset 0 0 0 2px #fff,0 0 0 3px rgba(236,187,116,.75),0 8px 26px rgba(0,0,0,.5)}
 .legend{position:absolute;left:14px;top:14px;z-index:2;display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);background:rgba(13,11,20,.7);padding:6px 12px;border-radius:14px;border:1px solid var(--line);pointer-events:none;max-width:calc(100% - 28px)}
@@ -479,7 +480,7 @@ function renderTree(){const S=SIDE(),fid=by[focusBy[side]]?focusBy[side]:S.focus
   let svg='',html='';
   for(const l of T.links){const x1=l.x1+PAD,y1=l.y1+PAD,x2=l.x2+PAD,y2=l.y2+PAD,my=(y1+y2)/2;svg+=`<path class="ln" pathLength="1" style="--d:${l.d}" data-c="${esc(l.c)}" data-p="${esc(l.p)}" d="M${x1} ${y1}C${x1} ${my},${x2} ${my},${x2} ${y2}"/>`}
   for(const b of T.bars)if(b.x2>b.x1)svg+=`<path class="ln" pathLength="1" style="--d:${b.d}" data-m="${esc(b.m)}" d="M${b.x1+PAD} ${b.y+PAD}H${b.x2+PAD}"/>`;
-  for(const n of T.nodes){const p=by[n.id];html+=`<button class="node${p.id===me?' me':''}${n.focus?' focus':''}${n.up?' up':''}" data-node="${esc(p.id)}" style="left:${n.x+PAD}px;top:${n.y+PAD}px;--d:${n.d}">${av(p)}<span class="nm">${esc(p.s)}</span><span class="yr">${esc(sub(p))}</span></button>`}
+  for(const n of T.nodes){const p=by[n.id];html+=`<button class="node${p.id===me?' me':''}${n.focus?' focus':''}${n.up?' up':''}${p.sure?' unsure':''}" data-node="${esc(p.id)}" style="left:${n.x+PAD}px;top:${n.y+PAD}px;--d:${n.d}">${av(p)}<span class="nm">${esc(p.s)}</span><span class="yr">${esc(sub(p))}</span>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</button>`}
   const stage=$('#stage');stage.style.width=T.W+PAD*2+'px';stage.style.height=T.H+PAD*2+'px';
   stage.innerHTML=`<svg width="${T.W+PAD*2}" height="${T.H+PAD*2}">${svg}</svg>${html}`;
   if(!introDone){stage.classList.add('intro');introDone=true;setTimeout(()=>stage.classList.remove('intro'),2600)}
@@ -505,7 +506,7 @@ function pan(){const b=$('#treebox');let st=null,moved=false;
   b.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.1:.9)},{passive:false})}
 
 const startHits=q=>{q=q.trim().toLowerCase();if(!q)return[];const a=[],b=[];for(const p of D.people.filter(inSide)){if(p.s.toLowerCase().startsWith(q)||p.f.toLowerCase().startsWith(q))a.push(p);else if((p.n+' '+p.s+' '+(p.aka||'')).toLowerCase().includes(q))b.push(p)}const o=(x,y)=>x.s.localeCompare(y.s);return[...a.sort(o),...b.sort(o)].slice(0,10)};
-function startDD(){const q=$('#startq'),d=$('#startdd');if(!q||!d)return;const H=startHits(q.value);d.hidden=!q.value.trim();d.innerHTML=H.length?H.map(p=>`<button class="sdd" data-focus="${esc(p.id)}">${av(p)}<span class="sddt"><b>${esc(p.s)}</b><small>${esc([sub(p),p.n!==p.s?p.n:''].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<span class="sddn">No one by that name.</span>'}
+function startDD(){const q=$('#startq'),d=$('#startdd');if(!q||!d)return;const H=startHits(q.value);d.hidden=!q.value.trim();d.innerHTML=H.length?H.map(p=>`<button class="sdd" data-focus="${esc(p.id)}">${av(p)}<span class="sddt"><b>${esc(p.s)}</b><small>${esc([sub(p),p.n!==p.s?p.n:''].filter(Boolean).join(' · '))}</small>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</span></button>`).join(''):'<span class="sddn">No one by that name.</span>'}
 document.addEventListener('input',e=>{if(e.target.id==='startq')startDD()});
 document.addEventListener('keydown',e=>{if(e.target.id!=='startq')return;if(e.key==='Enter'){const b=$('#startdd .sdd');if(b)b.click()}else if(e.key==='Escape'){e.target.value='';startDD()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.startwrap')){const d=$('#startdd');if(d)d.hidden=true}});
@@ -539,7 +540,7 @@ let pf='all',pb='',pq='',pall=false;
 function peopleList(){const q=pq.trim().toLowerCase();return D.people.filter(p=>inSide(p)&&(!pb||p.br===pb)&&(pf==='all'||(pf==='living'&&p.lv)||(pf==='memory'&&!p.lv)||(pf==='killed'&&p.k)||(pf==='photo'&&p.photo))&&(!q||(p.n+' '+(p.pl||'')+' '+(p.aka||'')).toLowerCase().includes(q))).sort((a,b)=>(a.by||9999)-(b.by||9999)||a.s.localeCompare(b.s))}
 function paintPeople(){const L=peopleList(),n=pall?L.length:60;
   $('#pcount').textContent=`${L.length} ${L.length===1?'person':'people'}, oldest first.`;
-  $('#pgrid').innerHTML=L.slice(0,n).map(p=>`<button class="card" data-open="${esc(p.id)}">${av(p)}<span><b>${esc(p.s)}</b><small>${esc([span(p),(D.branches[p.br]||[''])[0]].filter(Boolean).join(' · '))}</small><small>${esc(p.pl||'')}</small></span></button>`).join('')||'<p class="none">No one matches. Try a shorter name or clear a filter.</p>';
+  $('#pgrid').innerHTML=L.slice(0,n).map(p=>`<button class="card" data-open="${esc(p.id)}">${av(p)}<span><b>${esc(p.s)}</b><small>${esc([span(p),(D.branches[p.br]||[''])[0]].filter(Boolean).join(' · '))}</small><small>${esc(p.pl||'')}</small>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</span></button>`).join('')||'<p class="none">No one matches. Try a shorter name or clear a filter.</p>';
   $('#pmore').hidden=L.length<=n;$('#pmore').textContent='Show all '+L.length}
 let pview='all';
 function renderPeople(){const pvt=`<div class="filters" style="margin-bottom:14px">${[['all','Everyone'],['where','Where they went'],['mem','In memory']].map(([k,n])=>`<button data-pv="${k}" class="${pview===k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -576,7 +577,7 @@ function openProfile(id){const p=by[id];if(!p)return;openId=id;
     <h2>${esc(fn)} <em>${esc(ln)}</em></h2>${p.n!==p.s?`<p class="nee">${esc(p.n)}</p>`:''}${p.aka?`<p class="nee">${esc(p.aka)}</p>`:''}
     ${life?`<p class="life">${esc(life)}</p>`:''}
     ${id===me?'<span class="relchip">This is you</span>':rel&&rel.label?`<span class="relchip">Your ${esc(rel.label)}</span>`:''}
-    <div>${p.k?'<span class="tag k">Murdered in the Holocaust</span>':''}${p.lev?'<span class="tag">Levi</span>':''}${p.sure?`<span class="tag">${esc(p.sure)}</span>`:''}${!me&&p.rel?`<span class="tag">${esc(p.rel)}</span>`:''}</div>
+    <div>${p.k?'<span class="tag k">Murdered in the Holocaust</span>':''}${p.lev?'<span class="tag">Levi</span>':''}${p.sure?`<span class="tag q">${esc(p.sure)}</span>`:''}${!me&&p.rel?`<span class="tag">${esc(p.rel)}</span>`:''}</div>${p.sure?`<p class="qnote">${p.sure==='Open question'?'Open question: how this person fits into the family is not yet settled. No record confirms it.':'Probable link: this connection is likely, but no record confirms it yet.'}</p>`:''}
     <div class="acts"><button class="btn gold" data-act="show" data-id="${esc(id)}">Center the tree here</button>${id!==me?`<button class="btn" data-act="me" data-id="${esc(id)}">This is me</button>`:''}${by[me]&&me!==id?`<button class="btn" data-act="relate" data-id="${esc(id)}">Show the path to me</button>`:''}</div></div>
   ${p.lv&&(tel||mailOk)?`<div class="sec"><h3>Get in touch</h3><div class="contact">${tel?`<div><a class="btn gold" href="tel:${esc(tel)}">${ICON.phone}Call ${esc(p.f)}</a><span>${esc(p.ph)}</span></div>`:''}${mailOk?`<div><a class="btn" href="mailto:${esc(p.em)}">${ICON.mail}Email</a><span>${esc(p.em)}</span></div>`:''}</div></div>`:''}
   ${pix.length?`<div class="sec"><h3>Pictures and papers</h3><div class="strip">${pix.map(a=>tile(a,'who:'+id)).join('')}</div></div>`:''}
@@ -593,7 +594,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 function search(q){const r=$('#results');q=q.trim().toLowerCase();if(!q){r.classList.remove('show');return}
   const hits=[];for(const p of sorted){if((p.n+' '+(p.pl||'')+' '+(p.aka||'')).toLowerCase().includes(q)){hits.push(p);if(hits.length===8)break}}
   const th=X.towns.filter(t=>(t.name+' '+(t.also||'')).toLowerCase().includes(q)).slice(0,3).map(t=>`<button data-town="${esc(t.id)}"><span class="av" style="--h:${brHue(t.br)}">⌂</span><span>${esc(t.name)}<small style="display:block">Town page</small></span></button>`).join('');
-  r.innerHTML=hits.length||th?th+hits.map((p,i)=>`<button data-open="${esc(p.id)}" class="${i?'':'hot'}">${av(p)}<span>${esc(p.s)}<small style="display:block">${esc([span(p),p.pl].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<div class="none">No one matches. Try a first name or a town.</div>';r.classList.add('show')}
+  r.innerHTML=hits.length||th?th+hits.map((p,i)=>`<button data-open="${esc(p.id)}" class="${i?'':'hot'}">${av(p)}<span>${esc(p.s)}<small style="display:block">${esc([span(p),p.pl].filter(Boolean).join(' · '))}</small>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</span></button>`).join(''):'<div class="none">No one matches. Try a first name or a town.</div>';r.classList.add('show')}
 
 /* ---------- sending things to the owner ---------- */
 const CONTACT={name:'Eli Wajsbort',phone:'(631) 568-1223',email:'rabbiwajsbort@gmail.com'},SEND_URL='https://family-send.pages.dev/api/upload',SEND_MAX=95*1048576;
