@@ -562,7 +562,7 @@ function renderRelate(){const S=SIDE();if(!by[ra])ra=by[me]?me:S.rel[0];if(!by[r
   ${r&&r.path.length>1?`<div class="chain">${r.path.map((id,i)=>`${i?'<i>→</i>':''}<button data-open="${esc(id)}" class="${id===r.common&&r.path.length>2?'peak':''}">${av(by[id])}<span>${esc(by[id].s)}</span>${id===r.common&&r.path.length>2?'<small>shared ancestor</small>':''}</button>`).join('')}</div>`:''}</div>`}
 
 /* ---------- profile drawer ---------- */
-const picsOf=id=>{const L=X.album.filter(a=>a.who.includes(id)&&okPic(a.f)),p=by[id];if(p&&okPhoto(p.photo)&&!L.some(a=>a.f===p.photo||a.fc===p.photo))L.unshift({f:p.photo,t:p.s,c:'Portrait',k:'photo',who:[id]});return L};
+const picsOf=id=>{const L=X.album.filter(a=>a.who.includes(id)&&okPic(a.f)),p=by[id];if(p&&okPhoto(p.photo)&&!L.some(a=>a.f===p.photo||[].concat(a.fc||[]).includes(p.photo)))L.unshift({f:p.photo,t:p.s,c:'Portrait',k:'photo',who:[id]});return L};
 function openProfile(id){const p=by[id];if(!p)return;openId=id;
   const sps=spouses(p),ps=parents(p),ch=kids(id),sib=D.people.filter(o=>o.id!==id&&(o.par||[]).some(i=>(p.par||[]).includes(i)&&by[i])).sort((a,b)=>(a.by||9999)-(b.by||9999)),a=age(p);
   const rel=me&&by[me]&&me!==id?relation(id,me):null,[fn,ln]=lastFirst(p),br=D.branches[p.br];
@@ -776,7 +776,7 @@ function renderAlbum(){const all=X.album.filter(a=>inS(a)&&okPic(a.f)),L=albumLi
   <div class="filters">${KINDS.map(([k,n])=>`<button data-af="${k}" class="${af===k?'on':''}">${n} <small>${k==='all'?all.length:all.filter(a=>a.k===k).length}</small></button>`).join('')}</div></div>
   <div class="tiles">${L.map(a=>tile(a,'album')).join('')||'<p class="none">Nothing here for this side yet.</p>'}</div>`}
 function openPic(f,set){if(set==='album')lbList=albumList();else if(set.startsWith('town:'))lbList=(townBy[set.slice(5)]?.pics||[]).map(x=>picBy[x]).filter(Boolean);else if(set==='jr')lbList=(jCur()?.S[jat]?.pics||[]).map(p=>picBy[p.f]?{...picBy[p.f],t:p.cap||picBy[p.f].t}:null).filter(Boolean);else if(set.startsWith('who:'))lbList=picsOf(set.slice(4));else lbList=[picBy[f]].filter(Boolean);
-  lbAt=Math.max(0,lbList.findIndex(a=>a.f===f||a.fc===f));if(!lbList.length)return;showPic()}
+  lbAt=Math.max(0,lbList.findIndex(a=>a.f===f||[].concat(a.fc||[]).includes(f)));if(!lbList.length)return;showPic()}
 function showPic(){const a=lbList[lbAt],lb=$('#lb');if(!a)return;const who=a.who.map(i=>by[i]).filter(Boolean),t=a.town&&townBy[a.town];
   lb.innerHTML=`<button class="x" data-act="lbx" aria-label="Close">×</button>${lbList.length>1?'<button class="nav prev" data-act="lbp" aria-label="Previous">‹</button><button class="nav next" data-act="lbn" aria-label="Next">›</button>':''}
   <figure><div class="frame"><img src="${a.f}" alt="${esc(a.c||a.t)}"></div><figcaption><b>${esc(a.t)}</b>${a.c?`<p>${rt(a.c)}</p>`:''}${a.cr?`<small>${esc(a.cr)}</small>`:''}
