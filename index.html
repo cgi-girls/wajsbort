@@ -328,6 +328,7 @@ span.pin{cursor:default}
 .sendform .rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sendform .rec audio{width:100%}
 .sendform .msg{min-height:1.4em;color:var(--gold)}.sendform .btn{justify-content:center;cursor:pointer}.sendform .btn[disabled]{opacity:.5;cursor:default}
 .btn.recording{background:#b3323f;border-color:#b3323f;color:#fff}
+.avbtn{background:none;border:0;padding:0;cursor:zoom-in;border-radius:50%;display:inline-flex}
 .addnote{text-align:center;color:var(--muted);font-size:14px;max-width:60ch;margin:10px auto 60px;padding:0 20px}
 
 #door{position:fixed;inset:0;z-index:200;overflow-y:auto;display:grid;place-items:center;padding:40px 20px;background:radial-gradient(1200px 700px at 50% -10%,#3a2a1c 0,transparent 60%),#0b0911}#door[hidden]{display:none}
@@ -548,6 +549,7 @@ function renderRelate(){const S=SIDE();if(!by[ra])ra=by[me]?me:S.rel[0];if(!by[r
   ${r&&r.path.length>1?`<div class="chain">${r.path.map((id,i)=>`${i?'<i>→</i>':''}<button data-open="${esc(id)}" class="${id===r.common&&r.path.length>2?'peak':''}">${av(by[id])}<span>${esc(by[id].s)}</span>${id===r.common&&r.path.length>2?'<small>shared ancestor</small>':''}</button>`).join('')}</div>`:''}</div>`}
 
 /* ---------- profile drawer ---------- */
+const picsOf=id=>{const L=X.album.filter(a=>a.who.includes(id)&&okPic(a.f)),p=by[id];if(p&&okPhoto(p.photo)&&!L.some(a=>a.f===p.photo))L.unshift({f:p.photo,t:p.s,c:'Portrait',k:'photo',who:[id]});return L};
 function openProfile(id){const p=by[id];if(!p)return;openId=id;
   const sps=spouses(p),ps=parents(p),ch=kids(id),sib=D.people.filter(o=>o.id!==id&&(o.par||[]).some(i=>(p.par||[]).includes(i)&&by[i])).sort((a,b)=>(a.by||9999)-(b.by||9999)),a=age(p);
   const rel=me&&by[me]&&me!==id?relation(id,me):null,[fn,ln]=lastFirst(p),br=D.branches[p.br];
@@ -556,18 +558,18 @@ function openProfile(id){const p=by[id];if(!p)return;openId=id;
   const nd=(()=>{const S=new Set(),q=[id];while(q.length)for(const c of kids(q.shift()))if(!S.has(c.id)){S.add(c.id);q.push(c.id)}return S.size})();
   const facts=[['Born',p.lv?'':p.bt],['Died',p.lv?'':p.dt],['Places',p.pl],['Family line',br&&br[0]],['Descendants on this site',nd?String(nd):'']].filter(f=>f[1]);
   const life=p.lv?(p.pl||''):[span(p),a?(a.about?'about ':'')+a.n+' years':''].filter(Boolean).join(' · ');
-  const pix=X.album.filter(a=>a.who.includes(id)&&okPic(a.f)),twn=X.towns.filter(t=>t.people.includes(id));
-  const d=$('#drawer');d.innerHTML=`<div class="cover" style="--h:${hue(p)}"><button class="x" data-act="close" aria-label="Close profile">×</button>${av(p)}
+  const pix=picsOf(id),twn=X.towns.filter(t=>t.people.includes(id));
+  const d=$('#drawer');d.innerHTML=`<div class="cover" style="--h:${hue(p)}"><button class="x" data-act="close" aria-label="Close profile">×</button>${okPhoto(p.photo)?`<button class="avbtn" data-pic="${esc(p.photo)}" data-set="who:${esc(id)}" aria-label="Open the picture">${av(p)}</button>`:av(p)}
     <h2>${esc(fn)} <em>${esc(ln)}</em></h2>${p.n!==p.s?`<p class="nee">${esc(p.n)}</p>`:''}${p.aka?`<p class="nee">${esc(p.aka)}</p>`:''}
     ${life?`<p class="life">${esc(life)}</p>`:''}
     ${id===me?'<span class="relchip">This is you</span>':rel&&rel.label?`<span class="relchip">Your ${esc(rel.label)}</span>`:''}
     <div>${p.k?'<span class="tag k">Murdered in the Holocaust</span>':''}${p.sure?`<span class="tag">${esc(p.sure)}</span>`:''}${!me&&p.rel?`<span class="tag">${esc(p.rel)}</span>`:''}</div>
     <div class="acts"><button class="btn gold" data-act="show" data-id="${esc(id)}">Center the tree here</button>${id!==me?`<button class="btn" data-act="me" data-id="${esc(id)}">This is me</button>`:''}${by[me]&&me!==id?`<button class="btn" data-act="relate" data-id="${esc(id)}">Show the path to me</button>`:''}</div></div>
   ${p.lv&&(tel||mailOk)?`<div class="sec"><h3>Get in touch</h3><div class="contact">${tel?`<div><a class="btn gold" href="tel:${esc(tel)}">${ICON.phone}Call ${esc(p.f)}</a><span>${esc(p.ph)}</span></div>`:''}${mailOk?`<div><a class="btn" href="mailto:${esc(p.em)}">${ICON.mail}Email</a><span>${esc(p.em)}</span></div>`:''}</div></div>`:''}
+  ${pix.length?`<div class="sec"><h3>Pictures and papers</h3><div class="strip">${pix.map(a=>tile(a,'who:'+id)).join('')}</div></div>`:''}
   ${p.bio?`<div class="sec"><h3>Story</h3>${p.bio.split(/\n\n+/).map(t=>`<p class="bio">${esc(t)}</p>`).join('')}</div>`:''}
   ${facts.length?`<div class="sec"><h3>At a glance</h3><dl class="facts">${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl></div>`:''}
   <div class="sec"><h3>Family</h3><div class="kin">${pills('Parents',ps)+pills(sps.length>1?'Married to':g(sps[0]?.x,'Husband','Wife','Married to'),sps)+pills('Brothers and sisters',sib)+pills('Children',ch)||'<p class="none" style="padding:0">No relatives are linked to this person yet.</p>'}</div></div>
-  ${pix.length?`<div class="sec"><h3>Pictures and papers</h3><div class="strip">${pix.map(a=>tile(a,'who:'+id)).join('')}</div></div>`:''}
   ${twn.length?`<div class="sec"><h3>Places</h3><div class="row">${twn.map(t=>`<button class="pill" data-town="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div></div>`:''}
   ${p.src&&p.src.length?`<div class="sec"><h3>Sources</h3><ul class="srcs">${p.src.map(s=>`<li>${s[1]&&/^https:\/\//.test(s[1])?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join('')}</ul></div>`:''}`;
   d.scrollTop=0;d.classList.add('on');$('#scrim').classList.add('on');d.focus({preventScroll:true})}
@@ -760,7 +762,7 @@ function renderAlbum(){const all=X.album.filter(a=>inS(a)&&okPic(a.f)),L=albumLi
   $('#v-album').innerHTML=`<div class="vh"><div><h2>Album</h2><p>${all.length} photographs, documents, gravestones and town pictures. Open one to see it large, with its caption and source.</p></div>
   <div class="filters">${KINDS.map(([k,n])=>`<button data-af="${k}" class="${af===k?'on':''}">${n} <small>${k==='all'?all.length:all.filter(a=>a.k===k).length}</small></button>`).join('')}</div></div>
   <div class="tiles">${L.map(a=>tile(a,'album')).join('')||'<p class="none">Nothing here for this side yet.</p>'}</div>`}
-function openPic(f,set){if(set==='album')lbList=albumList();else if(set.startsWith('town:'))lbList=(townBy[set.slice(5)]?.pics||[]).map(x=>picBy[x]).filter(Boolean);else if(set==='jr')lbList=(jCur()?.S[jat]?.pics||[]).map(p=>picBy[p.f]?{...picBy[p.f],t:p.cap||picBy[p.f].t}:null).filter(Boolean);else if(set.startsWith('who:'))lbList=X.album.filter(a=>a.who.includes(set.slice(4))&&okPic(a.f));else lbList=[picBy[f]].filter(Boolean);
+function openPic(f,set){if(set==='album')lbList=albumList();else if(set.startsWith('town:'))lbList=(townBy[set.slice(5)]?.pics||[]).map(x=>picBy[x]).filter(Boolean);else if(set==='jr')lbList=(jCur()?.S[jat]?.pics||[]).map(p=>picBy[p.f]?{...picBy[p.f],t:p.cap||picBy[p.f].t}:null).filter(Boolean);else if(set.startsWith('who:'))lbList=picsOf(set.slice(4));else lbList=[picBy[f]].filter(Boolean);
   lbAt=Math.max(0,lbList.findIndex(a=>a.f===f));if(!lbList.length)return;showPic()}
 function showPic(){const a=lbList[lbAt],lb=$('#lb');if(!a)return;const who=a.who.map(i=>by[i]).filter(Boolean),t=a.town&&townBy[a.town];
   lb.innerHTML=`<button class="x" data-act="lbx" aria-label="Close">×</button>${lbList.length>1?'<button class="nav prev" data-act="lbp" aria-label="Previous">‹</button><button class="nav next" data-act="lbn" aria-label="Next">›</button>':''}
