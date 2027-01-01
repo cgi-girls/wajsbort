@@ -90,6 +90,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 /* tree */
 .treebox{position:relative;height:clamp(480px,72vh,780px);border:1px solid var(--line);border-radius:26px;overflow:hidden;background:rgba(10,8,16,.5);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .treebox.drag{cursor:grabbing}
+.treebox.full{position:fixed;inset:0;height:auto;z-index:60;border-radius:0;border:0;background:#0b0912}
 .treebox::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,240,220,.13) 1px,transparent 1.4px);background-size:28px 28px;background-position:var(--gx,0) var(--gy,0);mask-image:radial-gradient(90% 90% at 50% 45%,#000 40%,transparent);-webkit-mask-image:radial-gradient(90% 90% at 50% 45%,#000 40%,transparent)}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #stage svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
@@ -389,7 +390,7 @@ function shell(){$('#app').innerHTML=`
 <main class="wrap">
   <section class="view" id="v-tree"><div class="starts" id="starts"></div><div class="treebox" id="treebox"><div class="legend" id="legend"></div><div id="stage"></div>
     <div class="thint">Drag to move around. Pick anyone to open their page. An arrow above a name means the line goes further back.</div>
-    <div class="tctl"><button data-act="zout" aria-label="Zoom out">−</button><button data-act="zin" aria-label="Zoom in">+</button><button class="w" data-act="fit">Fit all</button><button class="w" data-act="home">Center</button></div></div><div id="fanbox" hidden></div></section>
+    <div class="tctl"><button data-act="zout" aria-label="Zoom out">−</button><button data-act="zin" aria-label="Zoom in">+</button><button class="w" data-act="fit">Fit all</button><button class="w" data-act="home">Center</button><button class="w" data-act="full">Full screen</button></div></div><div id="fanbox" hidden></div></section>
   <section class="view" id="v-journeys"></section>
   <section class="view" id="v-stories"></section>
   <section class="view" id="v-timeline"></section>
@@ -420,7 +421,7 @@ function renderHero(){const S=SIDE(),P=D.people.filter(inSide),ys=P.map(p=>p.by)
 
 /* ---------- tree: ancestors above the couple in the middle, descendants below ---------- */
 let UP=2,tmode='fam';const NW=128,NH=132,AV=66,SG=22,GAP=22,VG=200,PAD=90;
-function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)return{nodes,links,bars,W:0,H:0};UP=mode==='ped'?5:mode==='gen'?0:2;
+function computeTree(fid,mode){const F=by[fid],nodes=[],links=[],bars=[];if(!F)return{nodes,links,bars,W:0,H:0};UP=mode==='ped'?99:mode==='gen'?0:3;
   const S=mode==='ped'?null:spouses(F)[0]||null,placed=new Set([F.id]);if(S)placed.add(S.id);
   const ped=(p,dep,seen)=>{const ps=dep>=UP?[]:parents(p).filter(q=>!seen.has(q.id)).map(q=>ped(q,dep+1,new Set(seen).add(q.id)));return{p,ps,more:dep>=UP&&parents(p).length>0,w:Math.max(NW+GAP,ps.reduce((a,q)=>a+q.w,0))}};
   const putAnc=(n,cx,lv,bc=cx)=>{let left=bc-n.ps.reduce((a,q)=>a+q.w,0)/2;const xs=[];
@@ -608,7 +609,7 @@ function wire(){
     if(t.id==='scrim'){closeDrawer();return}
     if(!t.closest('.search'))$('#results').classList.remove('show');
     const a=t.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=a.dataset.id;
-    if(act==='close')closeDrawer();else if(act==='lbx')closePic();else if(act==='lbp'){lbAt=(lbAt-1+lbList.length)%lbList.length;showPic()}else if(act==='lbn'){lbAt=(lbAt+1)%lbList.length;showPic()}else if(act==='min')PA.zoom(1.35);else if(act==='mout')PA.zoom(.74);else if(act==='mhome')mapHome(900);else if(act==='mworld')PA.fit([-130,-50,180,68],900);else if(act==='jin')JA.zoom(1.35);else if(act==='jout')JA.zoom(.74);else if(act==='jprev'){jStop();jat--;jShow(1400)}else if(act==='jnext'){jStop();jat++;jShow(1400)}else if(act==='jplay')jPlay();else if(act==='tmap'){const tt=townBy[id];closeDrawer();if(vw!=='places')location.hash=link('places').slice(1);setTimeout(()=>{PA.fit([tt.ll[1]-2.4,tt.ll[0]-1.7,tt.ll[1]+2.4,tt.ll[0]+1.7],1200);$('#mapbox').scrollIntoView({block:'center'})},80)}else if(act==='zin')zoom(1.25);else if(act==='zout')zoom(.8);else if(act==='fit')fit();else if(act==='home')home();
+    if(act==='close')closeDrawer();else if(act==='lbx')closePic();else if(act==='lbp'){lbAt=(lbAt-1+lbList.length)%lbList.length;showPic()}else if(act==='lbn'){lbAt=(lbAt+1)%lbList.length;showPic()}else if(act==='min')PA.zoom(1.35);else if(act==='mout')PA.zoom(.74);else if(act==='mhome')mapHome(900);else if(act==='mworld')PA.fit([-130,-50,180,68],900);else if(act==='jin')JA.zoom(1.35);else if(act==='jout')JA.zoom(.74);else if(act==='jprev'){jStop();jat--;jShow(1400)}else if(act==='jnext'){jStop();jat++;jShow(1400)}else if(act==='jplay')jPlay();else if(act==='tmap'){const tt=townBy[id];closeDrawer();if(vw!=='places')location.hash=link('places').slice(1);setTimeout(()=>{PA.fit([tt.ll[1]-2.4,tt.ll[0]-1.7,tt.ll[1]+2.4,tt.ll[0]+1.7],1200);$('#mapbox').scrollIntoView({block:'center'})},80)}else if(act==='zin')zoom(1.25);else if(act==='zout')zoom(.8);else if(act==='fit')fit();else if(act==='full'){const b=$('#treebox'),on=b.classList.toggle('full');document.body.style.overflow=on?'hidden':'';$('[data-act=full]',b).textContent=on?'Close':'Full screen';fit()}else if(act==='home')home();
     else if(act==='pall'){pall=true;paintPeople()}
     else if(act==='show'){closeDrawer();focusBy[side]=id;if(vw!=='tree')location.hash=link('tree').slice(1);renderTree();setTimeout(()=>{home();$('#treebox').scrollIntoView({block:'center'})},60)}
     else if(act==='me'){me=id;store.set('family-history-me',id);renderTree();renderRelate();openProfile(id);toast('Got it. Every page now shows how that person is related to you.')}
