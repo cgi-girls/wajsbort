@@ -348,6 +348,38 @@ span.pin{cursor:default}
 .doorcard span{color:#cfc8bc;font-size:15px;line-height:1.5}.doorcard em{font-style:normal;color:var(--gold);font-weight:700;margin-top:8px}
 .both{color:var(--muted);margin-top:18px;font-size:14.5px;text-underline-offset:4px}.both:hover{color:#fff}
 .pinbox{max-width:380px}.pinbox input{width:100%;text-align:center;font:inherit;font-size:26px;letter-spacing:.4em;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(10,8,16,.7);color:inherit;margin-top:10px}.pinbox .btn{width:100%;justify-content:center}.pinbox .msg{min-height:1.4em;color:#ff9aa5;font-size:14px}
+
+#askbtn{position:fixed;right:18px;bottom:18px;z-index:35;display:flex;align-items:center;gap:8px;background:var(--gold);color:#221a0c;border:0;border-radius:999px;padding:12px 20px 12px 15px;font:inherit;font-weight:700;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer}
+#askbtn[hidden]{display:none}#askbtn svg{width:20px;height:20px;stroke:#221a0c}#askbtn:hover{filter:brightness(1.08)}
+#ask{position:fixed;right:18px;bottom:18px;z-index:38;width:min(440px,calc(100vw - 24px));height:min(660px,calc(100vh - 36px));display:none;flex-direction:column;background:#1a1626;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.7);overflow:hidden}
+#ask.on{display:flex}
+#ask .ahead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line);font-size:16px}
+#ask .ahead button{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;padding:0 6px}
+#asklog{flex:1;overflow-y:auto;padding:14px 16px;font-size:14.5px;line-height:1.5}
+#asklog p{margin:0 0 9px}#asklog .row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#asklog .pill{cursor:pointer;color:var(--text);font:inherit;font-size:13px;font-weight:600}
+#asklog .pill[data-askq]{padding:6px 13px}
+#askform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#askq{flex:1;min-width:0;background:var(--glass);border:1px solid var(--line);border-radius:999px;color:var(--text);font:inherit;font-size:15px;padding:10px 16px}
+#askq:focus{outline:2px solid var(--gold);outline-offset:1px}
+.aqa{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}.aqa:last-child{border-bottom:0;min-height:60%}
+.aq{display:inline-block;background:var(--glass2);border-radius:14px 14px 4px 14px;padding:7px 13px;font-weight:600;margin:0 0 10px auto!important}
+.abig{font-size:16.5px}.abig em{color:var(--gold);font-style:normal;font-weight:700}
+.amore{color:var(--muted);font-size:13px}
+.arows{display:grid;gap:4px;margin-bottom:8px}
+.arow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:6px 8px;color:var(--text);font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.arow:hover{background:var(--glass2)}.arow .av{--s:36px;flex:none}.arow>span:last-child{min-width:0}.arow b{display:block}
+.arow small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}.arow mark,.abio mark{background:rgba(236,187,116,.28);color:inherit;border-radius:3px;padding:0 1px}
+.arow .ath{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.acard{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin-bottom:10px}
+.acard .afull{color:var(--muted);font-size:13.5px;margin:-2px 0 6px 54px}.acard .abio{color:var(--muted)}
+.agrp>small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 5px}
+.apath{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 12px}.apath i{color:var(--muted);font-style:normal}
+.athumbs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.athumbs button{background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font:inherit}
+.athumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+.athumbs.big button{width:calc(50% - 3px);text-align:left}.athumbs.big img{width:100%;height:120px}.athumbs.big small{display:block;font-size:12px;line-height:1.3;margin-top:3px}
+@media(max-width:600px){#ask{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#askbtn{right:12px;bottom:12px}#askbtn span{display:none}#askbtn{padding:14px}}
+@media print{#askbtn,#ask{display:none!important}}
 </style><style>nav.sides{display:none}</style></head><body><div id="app"></div><script>
 "use strict";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -640,6 +672,109 @@ function sendBox(){let d=$('#sendbox');if(!d){d=document.createElement('div');d.
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=send]'))sendBox();else if(e.target.closest('[data-act=sendclose]')||e.target.id==='sendbox')sendClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sendbox')&&!$('#sendbox').hidden)sendClose()});
 
+/* ---------- ask: questions answered from the site's own records, nothing leaves the page ---------- */
+const fold=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[’'“”"`]/g,'').replace(/[^a-z0-9\u0590-\u05ff]+/g,' ').trim();
+const ASK={idx:null,names:null,log:[]};
+const ASK_NOISE=new Set('the a an of and rabbi reb r mr mrs dr is was are were who whom what when where how did do does tell me about show find please family people person named called name'.split(' '));
+const ASK_STOP=new Set('the a an of and is was are were who what when where how did do does tell me about show find please in on at to for from with by that this it as be or any all there their his her they them he she we you i my our'.split(' '));
+const askVis=sd=>{const k=(D.sides.find(x=>x.id===side)||{}).key;return!k||[].concat(sd||[]).includes(k)};
+const askTxt=s=>String(s??'').replace(/[\u0001-\u0004]/g,'');
+function askNames(){if(ASK.names)return ASK.names;ASK.names=D.people.map(p=>{const s=fold(p.s),n=fold(p.n);return{p,s,n,w:new Set((s+' '+n+' '+fold(p.aka)+' '+fold(p.f)).split(' '))}});return ASK.names}
+function askFind(frag){const f=String(frag||'').replace(/[’']s\b/gi,' ');if(/^\s*(me|i|myself|my)\s*$/i.test(f))return me&&by[me]?[by[me]]:[];
+  const w=fold(f).split(' ').filter(x=>x&&!ASK_NOISE.has(x));if(!w.length)return[];const key=w.join(' '),out=[];
+  for(const e of askNames()){if(!askVis(e.p.sd))continue;let ok=true;for(const x of w){if(e.w.has(x))continue;let pre=false;if(x.length>2)for(const y of e.w)if(y.startsWith(x)){pre=true;break}if(!pre){ok=false;break}}
+    if(!ok)continue;const p=e.p;let sc=0;if(e.s===key)sc+=100;else if(e.n===key)sc+=70;else if((' '+e.s+' ').includes(' '+key+' '))sc+=40;
+    sc+=w.every(x=>(' '+e.s+' ').includes(' '+x+' '))?20:0;sc-=e.s.split(' ').length;sc+=(okPhoto(p.photo)?6:0)+(p.bio?4:0)+Math.min(kids(p.id).length,6)+(p.id===me?8:0);out.push([sc,p])}
+  return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+const askChip=p=>`<button class="pill" data-open="${esc(p.id)}">${av(p)}${esc(p.s)}</button>`;
+const askRow=p=>`<button class="arow" data-open="${esc(p.id)}">${av(p)}<span><b>${esc(p.s)}</b><small>${esc([span(p),p.pl].filter(Boolean).join(' · '))}</small>${p.sure?`<span class="q">${esc(p.sure)}</span>`:''}</span></button>`;
+const askList=(L,n=12)=>`<div class="arows">${L.slice(0,n).map(askRow).join('')}</div>${L.length>n?`<p class="amore">and ${L.length-n} more. Add a word to narrow it down.</p>`:''}`;
+const askOthers=(L,what)=>L.length>1?`<p class="amore">${L.length} people match “${esc(what.trim())}”. I used ${esc(L[0].s)}. The others:</p><div class="row">${L.slice(1,7).map(askChip).join('')}</div>`:'';
+function askCard(p){const rel=me&&by[me]&&me!==p.id?relation(p.id,me):null,pix=picsOf(p.id),bio=p.bio?askTxt(p.bio).split(/\n\n+/)[0]:'',ch=kids(p.id),sib=D.people.filter(o=>o.id!==p.id&&(o.par||[]).some(i=>(p.par||[]).includes(i)));
+  const grp=(t,L)=>L.length?`<div class="agrp"><small>${t}</small><div class="row">${L.slice(0,14).map(askChip).join('')}${L.length>14?`<span class="amore">+${L.length-14}</span>`:''}</div></div>`:'';
+  const facts=[p.lv?'':p.bt&&'Born '+p.bt,p.lv?'':p.dt&&(/^murdered/i.test(p.dt)?p.dt:'Died '+p.dt),p.pl].filter(Boolean).join(' · ');
+  return`<div class="acard">${askRow(p)}${p.n!==p.s?`<p class="afull">${esc(p.n)}</p>`:''}${p.aka?`<p class="afull">${esc(p.aka)}</p>`:''}
+  ${facts?`<p>${esc(facts)}</p>`:''}${p.k?'<p><span class="tag k">Murdered in the Holocaust</span></p>':''}${rel&&rel.label?`<p><span class="relchip">Your ${esc(rel.label)}</span></p>`:''}
+  ${grp('Parents',parents(p))}${grp('Married',spouses(p))}${grp('Brothers and sisters',sib)}${grp('Children',ch)}
+  ${bio?`<p class="abio">${esc(bio.length>300?bio.slice(0,300).replace(/\s+\S*$/,'')+'…':bio)}</p>`:''}
+  ${pix.length?`<div class="athumbs">${pix.slice(0,5).map(a=>`<button data-pic="${esc(a.f)}" data-set="who:${esc(p.id)}" aria-label="Open the picture"><img src="${esc(a.f)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+  <button class="btn gold" data-open="${esc(p.id)}">Open ${esc(p.f||p.s)}’s full page</button></div>`}
+function askRel(A,B,ta,tb){const a=A[0],b=B[0],r=relation(a.id,b.id);let h;
+  if(a.id===b.id)h=`<p>Those are the same person.</p>${askCard(a)}`;
+  else if(!r)h=`<p><b>${esc(a.s)}</b> and <b>${esc(b.s)}</b> are both here, but no connection between them is recorded.</p><div class="row">${askChip(a)}${askChip(b)}</div>`;
+  else{const c=r.common&&by[r.common]&&r.common!==a.id&&r.common!==b.id?by[r.common]:null;
+    h=`<p class="abig"><b>${esc(a.s)}</b> is <b>${esc(b.s)}</b>’s <em>${esc(r.label)}</em>.</p>${c?`<p>They meet at ${esc(c.s)}.</p>`:''}<div class="apath">${r.path.map(i=>askChip(by[i])).join('<i>›</i>')}</div><button class="btn gold" data-askrel="${esc(a.id)}|${esc(b.id)}">See this on the Related page</button>`}
+  return h+askOthers(A,ta)+askOthers(B,tb)}
+const ASK_KIN={parents:p=>parents(p),father:p=>parents(p).filter(x=>x.x==='m'),mother:p=>parents(p).filter(x=>x.x==='f'),children:p=>kids(p.id),kids:p=>kids(p.id),sons:p=>kids(p.id).filter(x=>x.x==='m'),daughters:p=>kids(p.id).filter(x=>x.x==='f'),
+  wife:p=>spouses(p),husband:p=>spouses(p),spouse:p=>spouses(p),siblings:p=>D.people.filter(o=>o.id!==p.id&&(o.par||[]).some(i=>(p.par||[]).includes(i))),
+  brothers:p=>ASK_KIN.siblings(p).filter(x=>x.x==='m'),sisters:p=>ASK_KIN.siblings(p).filter(x=>x.x==='f'),
+  grandparents:p=>parents(p).flatMap(parents),grandfather:p=>parents(p).flatMap(parents).filter(x=>x.x==='m'),grandmother:p=>parents(p).flatMap(parents).filter(x=>x.x==='f'),
+  grandchildren:p=>kids(p.id).flatMap(c=>kids(c.id)),descendants:p=>{const S=new Set(),q=[p.id];while(q.length)for(const c of kids(q.shift()))if(!S.has(c)){S.add(c);q.push(c.id)}return[...S]},
+  ancestors:p=>[...ancMap(p.id).keys()].filter(i=>i!==p.id).map(i=>by[i])};
+const ASK_KW=Object.keys(ASK_KIN).concat('pictures','photos','photographs','documents','papers').join('|');
+function askIndex(){if(ASK.idx)return ASK.idx;const I=[],add=(k,sd,title,raw,act)=>I.push({k,sd,title,raw:askTxt(raw),T:fold(title),F:fold(title+' '+askTxt(raw)),act});
+  for(const p of D.people)add('People',p.sd,p.s,[p.n,p.aka,p.pl,p.lv?'':p.bt,p.lv?'':p.dt,p.bio,(p.src||[]).map(s=>s[0]).join('; ')].filter(Boolean).join('. '),{open:p.id,p});
+  for(const a of X.album||[])if(okPic(a.f))add('Pictures and papers',a.sd,a.t||'Picture',[a.c,a.cr,(a.who||[]).map(i=>by[i]?.n).filter(Boolean).join(', ')].filter(Boolean).join('. '),{pic:a.f});
+  for(const t of X.towns||[])add('Towns',t.sd,t.name,[t.also,t.yid,t.lead,t.fam,...(t.body||[]),t.war,t.now].filter(Boolean).join(' '),{town:t.id});
+  for(const s of D.stories||[])add('Stories',s.sd,s.title,[s.sub,...(s.body||[]).map(b=>b.x)].filter(Boolean).join(' '),{story:s.id});
+  for(const m of D.moments||[])add('Timeline',m.sd,String(m.when),[m.t,m.sub].filter(Boolean).join(' '),{view:'timeline'});
+  for(const r of X.records||[])add('Records found',r.sd,r.t,[r.k,r.d,r.w,r.x].filter(Boolean).join('. '),{view:'records'});
+  for(const r of X.questions||[])add('Open questions',r.sd,r.t,r.x,{view:'records'});
+  for(const r of X.fixes||[])add('Corrections',r.sd,r.t,[r.a,r.b].join(' '),{view:'records'});
+  for(const r of X.todo||[])add('Still to do',r.sd,r.t,r.x,{view:'records'});
+  return ASK.idx=I}
+function askSnip(raw,words){const re=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','i'),m=re.exec(raw);let s=m?Math.max(0,m.index-70):0;if(s)s=raw.indexOf(' ',s)+1;
+  let t=raw.slice(s,s+210);if(s+210<raw.length)t=t.replace(/\s+\S*$/,'')+'…';return(s?'…':'')+esc(t).replace(new RegExp('('+words.map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig'),'<mark>$1</mark>')}
+function askSearch(q){const words=fold(q).split(' ').filter(w=>w&&!ASK_STOP.has(w));if(!words.length)return'';const rawWords=q.replace(/[?!.,]/g,' ').split(/\s+/).filter(w=>w&&!ASK_STOP.has(w.toLowerCase()));
+  const has=(F,w)=>(' '+F).includes(' '+w);let hits=[];
+  for(const e of askIndex()){if(!askVis(e.sd))continue;let n=0,t=0;for(const w of words){if(has(e.F,w))n++;if(has(e.T,w))t++}if(n)hits.push({e,n,sc:n*10+t*6+(e.k==='People'?1:0)})}
+  const full=hits.filter(h=>h.n===words.length);const partial=!full.length;if(!partial)hits=full;else{const mx=Math.max(0,...hits.map(h=>h.n));hits=hits.filter(h=>h.n===mx)}
+  if(!hits.length)return'';hits.sort((a,b)=>b.sc-a.sc);const G={};for(const h of hits)(G[h.e.k]??=[]).push(h.e);
+  const item=e=>{const sn=`<small>${askSnip(e.raw,rawWords)}</small>`,a=e.act;
+    if(a.open)return`<button class="arow" data-open="${esc(a.open)}">${av(a.p)}<span><b>${esc(e.title)}</b>${sn}</span></button>`;
+    if(a.pic)return`<button class="arow" data-pic="${esc(a.pic)}" data-set=""><img class="ath" src="${esc(a.pic)}" alt="" loading="lazy"><span><b>${esc(e.title)}</b>${sn}</span></button>`;
+    if(a.town)return`<button class="arow" data-town="${esc(a.town)}"><span class="av" style="--h:200">⌂</span><span><b>${esc(e.title)}</b>${sn}</span></button>`;
+    if(a.story)return`<button class="arow" data-story="${esc(a.story)}"><span class="av" style="--h:40">✎</span><span><b>${esc(e.title)}</b>${sn}</span></button>`;
+    return`<a class="arow" href="${link(a.view)}"><span class="av" style="--h:285">${a.view==='timeline'?'◷':'?'}</span><span><b>${esc(e.title)}</b>${sn}</span></a>`};
+  return(partial&&words.length>1?`<p class="amore">Nothing has all of those words together. These have some of them.</p>`:'')+Object.entries(G).map(([k,L])=>{const n=k==='People'?8:4;return`<div class="agrp"><small>${esc(k)} · ${L.length}</small><div class="arows">${L.slice(0,n).map(item).join('')}</div>${L.length>n?`<p class="amore">and ${L.length-n} more in ${esc(k.toLowerCase())}.</p>`:''}</div>`}).join('')}
+function askAnswer(q){const raw=q.trim().replace(/[?!.\s]+$/,'');let m;if(!raw)return'';
+  if(/^how many\b/i.test(raw)||/^(count|numbers?|statistics|stats)$/i.test(raw)){const P=D.people.filter(p=>askVis(p.sd)),ys=P.map(p=>p.by).filter(Boolean);
+    return`<p class="abig">${P.length} people are on this part of the site.</p><p>${P.filter(p=>p.lv).length} are living. ${P.filter(p=>p.k).length} were murdered in the Holocaust. ${P.filter(p=>okPhoto(p.photo)).length} have a portrait.${ys.length?' The earliest birth recorded is '+Math.min(...ys)+'.':''}</p><p>There are ${(X.album||[]).filter(a=>askVis(a.sd)).length} pictures and papers, ${(X.towns||[]).filter(t=>askVis(t.sd)).length} towns and ${(D.stories||[]).filter(s=>askVis(s.sd)).length} stories.</p>`}
+  if((m=raw.match(/^how\s+am\s+i\s+(?:related|connected)\s+to\s+(.+)$/i))||(m=raw.match(/^(?:how|who)\s+is\s+(.+?)\s+(?:related\s+)?to\s+me$/i))){
+    if(!me||!by[me])return`<p>I do not know who you are yet. Open your own page and press <b>This is me</b>, then ask again.</p>`;const B=askFind(m[1]);if(B.length)return askRel(B,[by[me]],m[1],'')}
+  if((m=raw.match(/^(?:how\s+(?:is|are|was|were)\s+|is\s+|are\s+|was\s+|were\s+)?(.+?)\s+(?:related to|connected to|a relative of|relative of|and|&|vs\.?)\s+(.+?)(?:\s+(?:related|connected|relatives|the same person|the same))?$/i))){
+    const A=askFind(m[1]),B=askFind(m[2]);if(A.length&&B.length)return askRel(A,B,m[1],m[2])}
+  if((m=raw.match(new RegExp('^(?:who\\s+(?:is|are|was|were)\\s+|show\\s+(?:me\\s+)?|list\\s+)?(?:the\\s+)?('+ASK_KW+')\\s+of\\s+(.+)$','i')))||(m=raw.match(new RegExp('^(?:who\\s+(?:is|are|was|were)\\s+|show\\s+(?:me\\s+)?)?(.+?)(?:[’\']s?)?\\s+('+ASK_KW+')$','i')))&&(m=[m[0],m[2],m[1]])){
+    const L=askFind(m[2]),k=m[1].toLowerCase();if(L.length){const p=L[0];
+      if(ASK_KIN[k]){const R=ASK_KIN[k](p).filter(Boolean);return`<p class="abig">${esc(p.s)}’s ${esc(k)}${R.length?' ('+R.length+')':''}</p>${R.length?askList(R,40):`<p>None are recorded on this site.</p>`}${askOthers(L,m[2])}`}
+      const kind=/doc|paper/.test(k)?a=>a.k==='doc':()=>true,pix=picsOf(p.id).filter(kind);
+      return`<p class="abig">${esc(p.s)}: ${pix.length} ${esc(k)}</p>${pix.length?`<div class="athumbs big">${pix.map(a=>`<button data-pic="${esc(a.f)}" data-set="who:${esc(p.id)}"><img src="${esc(a.f)}" alt="" loading="lazy"><small>${esc(a.t||'')}</small></button>`).join('')}</div>`:'<p>None are attached to this person yet.</p>'}${askOthers(L,m[2])}`}}
+  if(/\b(murdered|holocaust|shoah|perished|killed)\b/i.test(raw)){const w=fold(raw.replace(/\b(murdered|holocaust|shoah|perished|killed|were|was|who|in|the|from|of|people|family|relatives)\b/gi,' ')).split(' ').filter(Boolean);
+    const L=D.people.filter(p=>p.k&&askVis(p.sd)&&w.every(x=>(' '+fold(p.n+' '+p.s+' '+(p.pl||''))).includes(' '+x)));if(L.length)return`<p class="abig">${L.length} ${L.length===1?'person':'people'} murdered in the Holocaust${w.length?' matching “'+esc(w.join(' '))+'”':''}</p>${askList(L,30)}`}
+  if((m=raw.match(/\b(?:born|lived|living|live|buried|came|come|comes|people|relatives|family|anyone|everyone|who)\b.*?\b(?:in|from|of|at)\s+(.+)$/i))){const pl=fold(m[1]);if(pl){const L=D.people.filter(p=>askVis(p.sd)&&(' '+fold(p.pl)).includes(' '+pl)),T=(X.towns||[]).filter(t=>askVis(t.sd)&&(' '+fold(t.name+' '+(t.also||''))).includes(' '+pl));
+    if(L.length||T.length)return`<p class="abig">${L.length} ${L.length===1?'person':'people'} linked to ${esc(m[1])}</p>${T.map(t=>`<button class="arow" data-town="${esc(t.id)}"><span class="av" style="--h:200">⌂</span><span><b>${esc(t.name)}</b><small>Open the town page</small></span></button>`).join('')}${askList(L.sort((a,b)=>(a.by||9999)-(b.by||9999)),30)}`}}
+  const bare=raw.replace(/^(?:who\s+(?:is|was|are|were)|tell\s+me\s+about|show\s+me|show|find|search\s+for|search|look\s+up|when\s+(?:was|did|is)|where\s+(?:was|did|is)|how\s+old\s+(?:was|is)|what\s+happened\s+to|is\s+there\s+an?|do\s+we\s+have\s+an?)\s+/i,'').replace(/\s+(?:born|die|died|live|lived|from|buried|come\s+from)$/i,'');
+  const L=askFind(bare),text=askSearch(raw);
+  if(L.length===1)return askCard(L[0])+(text?`<div class="agrp"><small>Also mentioned in</small></div>${text}`:'');
+  if(L.length>1){const top=L[0],exact=fold(top.s)===fold(bare)&&fold(L[1].s)!==fold(bare);return(exact?askCard(top)+`<p class="amore">Others with that name:</p>`+askList(L.slice(1),8):`<p class="abig">${L.length} people match “${esc(bare)}”</p>`+askList(L,12))}
+  return text||`<p>I could not find anything for that. Try a name, a town, or a question like “How is Sarah related to Moshe?”</p>`}
+function askRun(q){q=String(q||'').trim();if(!q)return;const log=$('#asklog');$('#askhint')?.remove();const d=document.createElement('div');d.className='aqa';let h;try{h=askAnswer(q)}catch(e){h='<p>Something went wrong answering that. Try wording it another way.</p>'}
+  d.innerHTML=`<p class="aq">${esc(q)}</p><div class="aa">${h}</div>`;log.append(d);d.scrollIntoView({block:'start',behavior:'smooth'});$('#askq').value=''}
+function askInit(){if($('#askbtn'))return;const b=document.createElement('button');b.id='askbtn';b.type='button';b.setAttribute('aria-label','Ask a question about the family');b.innerHTML=ICON.search+'<span>Ask</span>';
+  const d=document.createElement('div');d.id='ask';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ask about the family');
+  const S=D.sides.find(x=>x.id===side)||D.sides[0],f=by[S.focus]||D.people[0],gp=parents(f).flatMap(parents)[0],tw=(X.towns||[]).find(t=>askVis(t.sd));
+  const ex=[`Who is ${f.s}?`,gp?`How is ${f.s} related to ${gp.s}?`:'',`${f.s}’s children`,tw?`Who lived in ${tw.name}?`:'','Murdered in the Holocaust','How many people are here?'].filter(Boolean);
+  d.innerHTML=`<div class="ahead"><b>Ask about the family</b><button type="button" data-ask="close" aria-label="Close">×</button></div>
+  <div id="asklog"><div id="askhint"><p>Type a name, a town, or a question. The answers come from what is on this site.</p><div class="row">${ex.map(x=>`<button class="pill" data-askq="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <p class="amore">You can also ask for someone’s parents, brothers, sisters, grandchildren or pictures, or search any word in the stories, papers and records.</p></div></div>
+  <form id="askform"><input id="askq" type="text" autocomplete="off" placeholder="Ask a question or search…" aria-label="Your question"><button class="btn gold">Ask</button></form>`;
+  document.body.append(b,d);const show=on=>{d.classList.toggle('on',on);b.hidden=on;if(on)setTimeout(()=>$('#askq').focus(),60)};
+  b.onclick=()=>show(true);$('#askform').onsubmit=e=>{e.preventDefault();askRun($('#askq').value)};
+  d.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-ask=close]'))show(false);const q=t.closest('[data-askq]');if(q)askRun(q.dataset.askq);
+    const r=t.closest('[data-askrel]');if(r){[ra,rb]=r.dataset.askrel.split('|');renderRelate();location.hash=link('relate').slice(1);if(innerWidth<900)show(false)}
+    if(innerWidth<900&&t.closest('[data-open],[data-town],[data-story],[data-pic],a.arow'))show(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.classList.contains('on')&&!openId&&!$('#lb').classList.contains('on'))show(false)})}
+
 /* ---------- routing and events ---------- */
 const PIN_HASH='c06f9c06cbc21a6c91f53794c38ed8276e350ab26bcdff3b081fef5e47af2963';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fh:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -879,5 +1014,5 @@ Promise.all([fetch('family.json').then(r=>{if(!r.ok)throw new Error(r.status);re
   for(const p of D.people){by[p.id]=p}for(const p of D.people)for(const i of p.par||[])if(by[i])(kidsOf[i]??=[]).push(p);
   for(const k in kidsOf)kidsOf[k].sort((a,b)=>(a.by||9999)-(b.by||9999));
   sorted=[...D.people].sort((a,b)=>a.s.replace(/^(Rabbi|R’) /,'').localeCompare(b.s.replace(/^(Rabbi|R’) /,'')));if(!by[me])me=null;
-  shell();pan();wire();route()}).catch(()=>{$('#app').innerHTML='<p class="loading">The family records did not load. Reload the page to try again.</p>'});
+  shell();pan();wire();askInit();route()}).catch(()=>{$('#app').innerHTML='<p class="loading">The family records did not load. Reload the page to try again.</p>'});
 </script></body></html>
